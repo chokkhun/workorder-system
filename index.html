@@ -587,6 +587,13 @@ function makeRemoteAdapter(baseUrl){
       if(!res.ok) throw new Error('remote list failed: ' + res.status);
       return await res.json();
     },
+    async listAll(prefix){
+      const res = await fetch(`${baseUrl}?action=listAll&prefix=${encodeURIComponent(prefix)}`);
+      if(!res.ok) throw new Error('remote listAll failed: ' + res.status);
+      const data = await res.json();
+      if(!data || !Array.isArray(data.items)) throw new Error('listAll not supported');
+      return data.items;
+    },
     async get(key){
       const res = await fetch(`${baseUrl}?action=get&key=${encodeURIComponent(key)}`);
       if(!res.ok) throw new Error('remote get failed: ' + res.status);
@@ -636,27 +643,55 @@ function initStorage(){
 }
 initStorage();
 
+let loadingJobs = false;
 async function loadJobs(){
+  if(loadingJobs) return;
+  loadingJobs = true;
+  let fresh = null;
   try{
-    const res = await storage.list('job:', true);
-    jobs = {};
-    if(res && res.keys){
-      for(const k of res.keys){
-        try{
-          const r = await storage.get(k, true);
-          if(r) jobs[r.value ? JSON.parse(r.value).id : k] = JSON.parse(r.value);
-        }catch(e){}
-      }
+    // 1) เร็วและครบ: ขอทุกรายการในครั้งเดียว (ต้องใช้ Code.gs เวอร์ชันที่มี listAll)
+    if(typeof storage.listAll === 'function'){
+      try{
+        const items = await storage.listAll('job:');
+        fresh = {};
+        for(const it of items){
+          try{ const j = JSON.parse(it.value); if(j && j.id) fresh[j.id] = j; }catch(e){}
+        }
+      }catch(e){ fresh = null; }
     }
+    // 2) สำรอง: list แล้ว get ทีละรายการ (วิธีเดิม) — ถ้ารายการไหนอ่านไม่ได้ จะนับไว้และไม่ทำให้ทั้งหน้าว่าง
+    if(!fresh){
+      const res = await storage.list('job:', true);
+      fresh = {};
+      let failed = 0;
+      if(res && res.keys){
+        for(const k of res.keys){
+          try{
+            const r = await storage.get(k, true);
+            if(r){ const j = JSON.parse(r.value); fresh[j.id || k] = j; }
+          }catch(e){ failed++; }
+        }
+      }
+      if(failed) throw new Error('อ่านข้อมูลไม่ครบ ' + failed + ' รายการ');
+    }
+    // ใบงานที่เพิ่งบันทึกในเครื่องนี้แต่เซิร์ฟเวอร์ยังไม่ส่งกลับ ให้คงไว้ก่อน (กันหายชั่วคราว)
+    for(const id in jobs){
+      if(!fresh[id] && jobs[id] && Date.now() - (jobs[id].created_at||0) < 120000) fresh[id] = jobs[id];
+    }
+    jobs = fresh;
     if(storageMode === 'remote') showConnStatus('remote-ok');
   }catch(e){
-    jobs = {};
+    // โหลดไม่สำเร็จ: ไม่ล้างรายการที่มีอยู่ (เดิมจะกลายเป็นว่างทั้งหมด ทำให้ดูเหมือนใบงานหาย)
     if(storageMode === 'remote') showConnStatus('remote-error');
+  }finally{
+    loadingJobs = false;
   }
   if(storageMode === 'local') showConnStatus('local');
   renderList();
   renderCounts();
   renderRejectedBanner();
+  if(document.getElementById('panel-approve')?.classList.contains('active')) renderApprovalList();
+  if(document.getElementById('panel-status')?.classList.contains('active')) renderStatusList();
 }
 
 function showConnStatus(kind){
@@ -772,6 +807,8 @@ document.querySelectorAll('.tab').forEach(t=>{
     if(t.dataset.tab==='export') renderCounts();
     if(t.dataset.tab==='approve') renderApprovalList();
     if(t.dataset.tab==='status') renderStatusList();
+    // ดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์ทุกครั้งที่เปิดแท็บเหล่านี้ (หัวหน้าจะเห็นใบงานที่เพิ่งแจ้งโดยไม่ต้องรีโหลดหน้า)
+    if(['list','approve','status'].includes(t.dataset.tab) && storageMode === 'remote') loadJobs();
   });
 });
 
@@ -1510,6 +1547,11 @@ function printWorkOrderForm(id){
 }
 
 loadJobs();
+// รีเฟรชอัตโนมัติทุก 30 วินาที และเมื่อกลับมาเปิดหน้านี้ (เฉพาะโหมดเซิร์ฟเวอร์กลาง และไม่รีเฟรชขณะมีหน้าต่าง popup เปิดอยู่)
+if(storageMode === 'remote'){
+  setInterval(()=>{ if(!document.hidden && !document.querySelector('.overlay.show, .modal-overlay.show')) loadJobs(); }, 30000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) loadJobs(); });
+}
 </script>
 </body>
 </html>
