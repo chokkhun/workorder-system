@@ -179,6 +179,67 @@
   .pf-check{font-weight:700;}
   .pf-right{text-align:right; margin-top:4px; font-size:13px;}
 </style>
+<meta name="theme-color" content="#8fdcb9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style id="modern-theme">
+@media screen{
+  :root{--ink:#14263d;--ink-soft:#4a5d75;--ink-faint:#71829a;--muted:#71829a;--paper:#eef3f9;--line:#d8e1ed;
+    --accent:#0877c9;--accent-soft:#e3f3ff;--accent-strong:#075a99;--radius:16px;--navy:#0b2a4a;--safety:#ffc21a;}
+  body{font-family:"IBM Plex Sans Thai","Segoe UI",Tahoma,sans-serif;min-height:100vh;
+    background:linear-gradient(180deg,#cdeee6 0,var(--paper) 420px) no-repeat,var(--paper);}
+  .wrap{max-width:900px;}
+  header{position:relative;overflow:hidden;color:#fff;border-radius:22px;padding:28px 24px 34px;margin-bottom:14px;
+    background:linear-gradient(120deg,#0f7a55,#0d8a86 50%,#1479b8);box-shadow:0 12px 28px rgba(15,122,85,.22);}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;
+    background:repeating-linear-gradient(-45deg,var(--safety) 0 14px,var(--navy) 14px 28px);}
+  header h1{font-size:clamp(20px,4.5vw,28px);line-height:1.35;padding-right:64px;}
+  header h1::before{content:"🛠️ ";}
+  header p{color:#e6fbf5;}
+  .tabbar{flex-wrap:wrap;gap:8px;border:0;background:#fff;border-radius:18px;padding:8px;box-shadow:0 4px 16px rgba(11,42,74,.08);}
+  .tabs{flex:1 1 100%;flex-wrap:wrap;}
+  .tab{flex:1 1 130px;border:0;border-radius:12px;background:#f1f5fa;color:var(--ink-soft);}
+  .tab.active{color:#fff;background:linear-gradient(120deg,#0f7a55,#1479b8);}
+  .staff-link{margin:0;text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:6px 12px;}
+  .staff-link.on{background:var(--safety);border-color:var(--safety);color:var(--navy);}
+  .card{border:0;padding:22px;box-shadow:0 6px 20px rgba(11,42,74,.08);border-top:4px solid var(--accent);}
+  .card h2{font-size:17px;color:var(--navy);}
+  #panel-new>.card:first-of-type{border-top-color:#f57c00;}
+  input[type=text],input[type=date],input[type=number],input[type=password],input[type=url],select,textarea{
+    border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#f9fbfe;font-size:16px;font-family:inherit;}
+  .radiogrp label{border-width:2px;border-radius:12px;padding:14px 10px;font-size:14px;}
+  #jobType label::before{content:"🔧";font-size:22px;}
+  #jobType label:nth-child(2)::before{content:"🏗️";}
+  #urgency label:nth-child(1):has(input:checked){border-color:#d92d20;background:#feeceb;color:#a11d14;}
+  #urgency label:nth-child(2):has(input:checked){border-color:#f57c00;background:#fff1e0;color:#a14f00;}
+  #urgency label:nth-child(3):has(input:checked){border-color:#12945a;background:#e3f7ec;color:#0b6a3f;}
+  .btn-primary{border-radius:12px;padding:15px;background:linear-gradient(120deg,#e8620a,#d93f2b);box-shadow:0 8px 18px rgba(217,63,43,.28);}
+  .btn-primary:hover{filter:brightness(1.07);}
+  .btn-secondary,.print-btn{border-radius:10px;}
+  button:focus-visible,.tab:focus-visible{outline:3px solid var(--safety);outline-offset:2px;}
+  .chip.active{background:var(--navy);border-color:var(--navy);}
+  .job{border:0;border-left:6px solid var(--accent);box-shadow:0 4px 14px rgba(11,42,74,.07);}
+  .job:hover{box-shadow:0 8px 22px rgba(11,42,74,.16);}
+  .job:has(.badge.รอมอบหมาย){border-left-color:#ef9f27;}
+  .job:has(.badge.เสร็จ){border-left-color:#12945a;}
+  .job:has(.badge.ยกเลิก){border-left-color:#9aa4b2;}
+  .job:has(.badge.approval-pending){border-left-color:#8b3fd1;}
+  .job:has(.badge.approval-rejected){border-left-color:#d92d20;}
+  .export-box{text-align:center;} .export-box .big{font-size:48px;font-weight:700;color:var(--accent);}
+  .modal{border-top:6px solid var(--safety);}
+  /* โทนพาสเทล */
+  header{color:#173f46;background:linear-gradient(120deg,#8fdcb9,#8fd6da 50%,#94c6f2);box-shadow:0 8px 22px rgba(70,140,160,.15);}
+  header h1,.card h2{color:#173f46;} header p{color:#173f46;}
+  header::after{background:repeating-linear-gradient(-45deg,#ffd45c 0 14px,#5fa9de 14px 28px);}
+  .tab.active{color:#14454a;background:linear-gradient(120deg,#8fdcb9,#94c6f2);}
+  .btn-primary{color:#4f1c0b;background:linear-gradient(120deg,#ffbd85,#ff9d94);box-shadow:0 8px 18px rgba(230,130,100,.22);}
+  .chip.active{background:#94c6f2;border-color:#94c6f2;color:#14454a;}
+  .card{border-top-color:#4fb4d8;} #panel-new>.card:first-of-type{border-top-color:#ff9d70;}
+  .staff-link.on{background:#ffe8a3;border-color:#ffe8a3;} .modal{border-top-color:#bdeed8;}
+  header .ny-msg{background:rgba(255,255,255,.7);border-color:#fff;}
+  header .ny-btn{background:rgba(255,255,255,.75);color:#173f46;}
+  header .ny-lights{border-top-color:rgba(23,63,70,.25);}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1718,6 +1779,82 @@ if(storageMode === 'remote'){
   setInterval(()=>{ if(!document.hidden && !document.querySelector('.overlay.show, .modal-overlay.show')) loadJobs(); }, 30000);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) loadJobs(); });
 }
+</script>
+<script id="ny-festival">
+/* ลูกเล่นปีใหม่ 2570: แสดงถึง 15/01/2027 เวลา 23:59 น. (เวลาไทย) แล้วลบตัวเองอัตโนมัติ */
+(function(){
+  var END = new Date('2027-01-16T00:00:00+07:00').getTime();
+  if (Date.now() >= END) return;
+  var head = document.querySelector('header'), nodes = [], timers = [], bits = [], raf = 0, obs;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, on = !calm;
+  var colors = ['#ffc21a','#ff5a5f','#35d0ba','#6ec6ff','#b9a7f0','#ff8fd1'];
+  function add(tag, parent, cls){ var e=document.createElement(tag); if(cls) e.className=cls; parent.appendChild(e); nodes.push(e); return e; }
+  add('style', document.head).textContent =
+    '@media screen{.ny-lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid rgba(255,255,255,.35)}'+
+    '.ny-lights i{width:9px;height:13px;border-radius:50%;background:currentColor;box-shadow:0 0 10px 2px currentColor;animation:nyb 1.8s ease-in-out infinite alternate}'+
+    '@keyframes nyb{to{opacity:.3}}'+
+    '.ny-msg{margin-top:14px;display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 14px;font-weight:600;font-size:14px}'+
+    '.ny-btn{position:absolute;top:22px;right:14px;border:0;border-radius:20px;padding:6px 10px;background:rgba(255,255,255,.18);color:#fff;font-size:12px}'+
+    '.ny-sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}}'+
+    '@media print{.ny-lights,.ny-msg,.ny-btn,.ny-sky{display:none!important}}'+
+    '@media (prefers-reduced-motion:reduce){.ny-lights i{animation:none}}';
+
+  var lights = add('div', head, 'ny-lights');
+  for (var i=0;i<18;i++){ var b=add('i', lights); b.style.color=colors[i%4]; b.style.animationDelay=(i%5)*0.3+'s'; }
+  var msg = add('div', head, 'ny-msg');
+  function greet(){
+    var days = Math.ceil((new Date('2027-01-01T00:00:00+07:00') - Date.now())/864e5);
+    msg.textContent = '🎉 สวัสดีปีใหม่ 2570 ปลอดภัยทุกงานซ่อม' + (days>0 ? ' (อีก '+days+' วัน)' : '');
+  }
+  greet();
+
+  var cv = add('canvas', document.body, 'ny-sky'), cx = cv.getContext('2d');
+  function size(){ cv.width=innerWidth; cv.height=innerHeight; }
+  size(); addEventListener('resize', size);
+  function flake(y){ return {x:Math.random()*innerWidth, y:y, vx:Math.random()*.6-.3, vy:.4+Math.random()*.8,
+    r:2+Math.random()*3, c:colors[Math.floor(Math.random()*colors.length)]}; }
+  for (var k=0;k<45;k++) bits.push(flake(Math.random()*innerHeight));
+  function burst(){
+    if (!on) return;
+    [0.25,0.5,0.75].forEach(function(px){
+      for (var n=0;n<36;n++){ var a=n/36*6.283, v=2+Math.random()*3;
+        bits.push({x:innerWidth*px, y:innerHeight*.35, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:3, c:colors[n%6], life:80}); }
+    });
+  }
+  function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    for (var j=bits.length-1;j>=0;j--){
+      var p=bits[j]; p.x+=p.vx; p.y+=p.vy;
+      if (p.life){ p.vy+=.05; if(--p.life<=0){ bits.splice(j,1); continue; } }
+      else if (p.y>cv.height+8) bits[j]=flake(-8);
+      cx.globalAlpha=.8; cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  var btn = add('button', head, 'ny-btn'); btn.type='button';
+  function apply(){
+    cancelAnimationFrame(raf); cv.style.display = on ? '' : 'none';
+    btn.textContent = on ? '❄️ ปิดเอฟเฟกต์' : '❄️ เปิดเอฟเฟกต์';
+    if (on) draw();
+  }
+  btn.onclick = function(){ on=!on; apply(); };
+  apply();
+
+  /* จุดพลุเมื่อบันทึกใบแจ้งงานสำเร็จ */
+  var done = document.getElementById('lastSubmitted');
+  if (done){ obs = new MutationObserver(function(){ if(done.style.display!=='none') burst(); });
+    obs.observe(done, {attributes:true, attributeFilter:['style']}); }
+
+  /* ตรวจวันหมดเขต แม้เปิดหน้าเว็บค้างไว้ */
+  function expire(){
+    if (Date.now() < END){ greet(); return; }
+    cancelAnimationFrame(raf); clearInterval(timers[0]); removeEventListener('resize', size);
+    document.removeEventListener('visibilitychange', expire); if(obs) obs.disconnect();
+    nodes.forEach(function(e){ e.remove(); });
+  }
+  timers.push(setInterval(expire, 60000));
+  document.addEventListener('visibilitychange', expire);
+})();
 </script>
 </body>
 </html>
