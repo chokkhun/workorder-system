@@ -478,6 +478,29 @@
 </div>
 
 <!-- REJECT REASON MODAL -->
+<div class="overlay" id="headEditOverlay">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h2>แก้ไขรายละเอียดใบแจ้งงาน</h2>
+      <button class="close-x" onclick="closeHeadEdit()">&times;</button>
+    </div>
+    <div class="card">
+      <div class="field"><label>ผู้แจ้ง</label><input type="text" id="he_requester"></div>
+      <div class="row2">
+        <div class="field"><label>พื้นที่</label><input type="text" id="he_area"></div>
+        <div class="field"><label>ชื่อเครื่องจักร/อุปกรณ์</label><input type="text" id="he_machine"></div>
+      </div>
+      <div class="field"><label>รายละเอียดงาน</label><textarea id="he_description"></textarea></div>
+      <div class="field"><label>ความเร่งด่วน</label>
+        <select id="he_urgency"><option>ฉุกเฉิน</option><option>ด่วน</option><option>ปกติ</option></select></div>
+      <div class="field"><label>วันที่ต้องการให้เสร็จ</label><input type="date" id="he_dateNeeded"></div>
+      <div class="field"><label>หมายเหตุ</label><textarea id="he_note"></textarea></div>
+    </div>
+    <button class="btn-primary" onclick="saveHeadEdit()">บันทึกการแก้ไข</button>
+    <button class="btn-secondary" style="margin-top:8px; width:100%;" onclick="saveHeadEdit(true)">บันทึกและอนุมัติเลย</button>
+  </div>
+</div>
+
 <div class="overlay" id="rejectOverlay">
   <div class="modal" style="max-width:400px;">
     <div class="modal-head">
@@ -618,8 +641,10 @@ function makeRemoteAdapter(baseUrl){
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'set', key, value })
       });
-      if(!res.ok) throw new Error('remote set failed: ' + res.status);
-      return await res.json();
+      if(!res.ok) throw new Error('บันทึกไม่สำเร็จ (เซิร์ฟเวอร์ตอบ ' + res.status + ')');
+      const out = await res.json();
+      if(!out || out.error || out.key !== key) throw new Error('เซิร์ฟเวอร์ไม่ยืนยันการบันทึก' + (out && out.error ? ': ' + out.error : ''));
+      return out;
     },
     async delete(key){
       const res = await fetch(baseUrl, {
@@ -780,6 +805,28 @@ function showMsg(text, type){
   m.textContent = text;
   m.className = 'msg show ' + type;
   setTimeout(()=>{ m.className = 'msg'; }, 3500);
+  if(type === 'error') showErrorToast(text);
+}
+// แจ้งเตือนข้อผิดพลาดแบบลอยเด่นกลางจอ (อยู่จนกว่าจะกดปิด หรือ 12 วินาที) กันพลาดเมื่อกดบันทึกไม่สำเร็จขณะเลื่อนหน้าลงไปแล้ว
+let errToastTimer = null;
+function showErrorToast(text){
+  let t = document.getElementById('errToast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'errToast';
+    t.style.cssText = 'position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:200; width:min(92vw,460px); background:#a32d2d; color:#fff; padding:14px 40px 14px 16px; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:14px; line-height:1.5;';
+    t.innerHTML = '<b>⚠️ ไม่สำเร็จ</b><div id="errToastText"></div><button style="position:absolute; right:8px; top:6px; background:none; border:none; color:#fff; font-size:22px; cursor:pointer;" onclick="this.parentNode.style.display=\'none\'">&times;</button>';
+    document.body.appendChild(t);
+  }
+  document.getElementById('errToastText').textContent = text;
+  t.style.display = 'block';
+  clearTimeout(errToastTimer);
+  errToastTimer = setTimeout(()=>{ t.style.display = 'none'; }, 12000);
+}
+function friendlyError(e){
+  const m = (e && e.message) ? e.message : String(e || '');
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'เชื่อมต่ออินเทอร์เน็ต/เซิร์ฟเวอร์ไม่ได้ ข้อมูลยังไม่ถูกบันทึก กรุณาตรวจสอบเครือข่ายแล้วกดบันทึกอีกครั้ง';
+  return m || 'ไม่ทราบสาเหตุ';
 }
 
 const STAFF_PIN = '2547';
@@ -949,7 +996,7 @@ async function submitNewJob(){
     renderCounts();
     renderRejectedBanner();
   }catch(e){
-    showMsg('บันทึกไม่สำเร็จ ลองอีกครั้ง', 'error');
+    showMsg('บันทึกไม่สำเร็จ: ' + friendlyError(e), 'error');
   }
 }
 
@@ -1123,7 +1170,7 @@ function renderList(){
       <div class="job-actions">
         <button class="print-btn" onclick="event.stopPropagation(); printRequestForm('${j.id}')">พิมพ์ใบแจ้งงาน</button>
         <button class="print-btn" onclick="event.stopPropagation(); printWorkOrderForm('${j.id}')">พิมพ์ใบสั่งงาน</button>
-        ${j.approval_status==='approved' ? '' : `<button class="print-btn btn-danger" onclick="event.stopPropagation(); deleteJob('${j.id}')">ลบใบงาน</button>`}
+        <button class="print-btn btn-danger" onclick="event.stopPropagation(); deleteJob('${j.id}')">ลบใบงาน</button>
       </div>
     `;
     list.appendChild(el);
@@ -1151,6 +1198,7 @@ function renderApprovalList(){
       <p class="job-desc">${escapeHtml(j.description)}</p>
       <div class="job-meta">ผู้แจ้ง: ${escapeHtml(j.requester||'-')} · แจ้งเมื่อ ${j.date_reported}${j.urgency==='ฉุกเฉิน' ? ' · <b style="color:var(--urgent)">ฉุกเฉิน</b>' : ''}</div>
       <div class="job-actions">
+        <button class="print-btn" onclick="openHeadEdit('${j.id}')">แก้ไขรายละเอียด</button>
         <button class="print-btn btn-approve" onclick="approveJob('${j.id}')">อนุมัติ</button>
         <button class="print-btn btn-reject" onclick="openRejectModal('${j.id}')">ไม่อนุมัติ</button>
         <button class="print-btn" onclick="printRequestForm('${j.id}')">พิมพ์ใบแจ้งงาน</button>
@@ -1163,6 +1211,7 @@ function renderApprovalList(){
 async function approveJob(id){
   const j = jobs[id];
   if(!j) return;
+  const snap = JSON.parse(JSON.stringify(j));
   j.approval_status = 'approved';
   j.approved_by = deptHeadName;
   j.approved_by_dept = deptHeadDept;
@@ -1175,10 +1224,52 @@ async function approveJob(id){
     renderCounts();
     syncJobToSheet(j, false); // dashboard data only — master sheet waits until maintenance staff closes the job
   }catch(e){
-    showMsg('อนุมัติไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'), 'error');
+    Object.assign(j, snap);
+    renderApprovalList();
+    showMsg('อนุมัติไม่สำเร็จ: ' + friendlyError(e), 'error');
   }
 }
 
+let headEditId = null;
+function openHeadEdit(id){
+  const j = jobs[id]; if(!j) return;
+  headEditId = id;
+  document.getElementById('he_requester').value = j.requester || '';
+  document.getElementById('he_area').value = j.area || '';
+  document.getElementById('he_machine').value = j.machine || '';
+  document.getElementById('he_description').value = j.description || '';
+  document.getElementById('he_urgency').value = j.urgency || 'ปกติ';
+  document.getElementById('he_dateNeeded').value = j.date_needed || '';
+  document.getElementById('he_note').value = j.note || '';
+  document.getElementById('headEditOverlay').classList.add('show');
+}
+function closeHeadEdit(){ document.getElementById('headEditOverlay').classList.remove('show'); headEditId = null; }
+async function saveHeadEdit(thenApprove){
+  const id = headEditId; const j = jobs[id]; if(!j) return;
+  const desc = document.getElementById('he_description').value.trim();
+  if(!desc){ showMsg('กรุณากรอกรายละเอียดงาน', 'error'); return; }
+  const snap = JSON.parse(JSON.stringify(j));
+  j.requester = document.getElementById('he_requester').value.trim();
+  j.area = document.getElementById('he_area').value.trim();
+  j.machine = document.getElementById('he_machine').value.trim();
+  j.description = desc;
+  j.urgency = document.getElementById('he_urgency').value;
+  j.date_needed = document.getElementById('he_dateNeeded').value;
+  j.note = document.getElementById('he_note').value.trim();
+  const stamp = `แก้ไขโดยหัวหน้าแผนก ${deptHeadName||''} วันที่ ${new Date().toISOString().slice(0,10)}`;
+  j.head_edit_note = stamp;
+  try{
+    const r = await storage.set('job:'+id, JSON.stringify(j), true);
+    if(!r) throw new Error('save failed');
+    closeHeadEdit();
+    showMsg('บันทึกการแก้ไขเรียบร้อย', 'success');
+    renderApprovalList();
+    if(thenApprove) approveJob(id);
+  }catch(e){
+    Object.assign(j, snap);
+    showMsg('บันทึกการแก้ไขไม่สำเร็จ: ' + friendlyError(e), 'error');
+  }
+}
 function openRejectModal(id){
   rejectTargetId = id;
   document.getElementById('rejectReason').value = '';
@@ -1191,6 +1282,7 @@ async function submitReject(){
   if(!j) return;
   const reason = document.getElementById('rejectReason').value.trim();
   if(!reason){ showMsg('กรุณาระบุเหตุผล', 'error'); return; }
+  const snap = JSON.parse(JSON.stringify(j));
   j.approval_status = 'rejected';
   j.rejection_reason = reason;
   j.rejected_by = deptHeadName;
@@ -1204,7 +1296,8 @@ async function submitReject(){
     renderApprovalList();
     renderCounts();
   }catch(e){
-    showMsg('บันทึกไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'), 'error');
+    Object.assign(j, snap);
+    showMsg('บันทึกไม่สำเร็จ: ' + friendlyError(e), 'error');
   }
 }
 
@@ -1284,7 +1377,7 @@ async function saveClose(){
     // แต่ถ้าเคยส่งไปแล้ว ให้อัปเดตแถวเดิมในตารางตามข้อมูลล่าสุดด้วย
     syncJobToSheet(j, !!j.master_synced);
   }catch(e){
-    showMsg('บันทึกไม่สำเร็จ ลองอีกครั้ง', 'error');
+    showMsg('บันทึกไม่สำเร็จ: ' + friendlyError(e), 'error');
   }
 }
 
@@ -1397,11 +1490,8 @@ function pushSelectedToMaster(){
 async function deleteJob(id){
   const j = jobs[id];
   if(!j) return;
-  if(j.approval_status==='approved'){
-    showMsg('ใบงานที่อนุมัติแล้วลบไม่ได้ เพื่อเก็บเป็นหลักฐานตามระบบ ISO (ยกเลิกงานให้เปลี่ยนสถานะเป็น "ยกเลิก")', 'error');
-    return;
-  }
-  const ok = window.confirm(`ยืนยันลบใบงานนี้?\n"${j.description}"\nการลบนี้ไม่สามารถกู้คืนได้`);
+  const extra = j.master_synced ? `\n(ใบงานนี้ส่งเข้าตารางแผนงานแล้ว เลขที่ ${j.master_job_no||''} — แถวใน Google Sheet จะไม่ถูกลบ)` : '';
+  const ok = window.confirm(`ยืนยันลบใบงานนี้?\n"${j.description}"${extra}\nการลบนี้ไม่สามารถกู้คืนได้`);
   if(!ok) return;
   try{
     await storage.delete('job:'+id, true);
@@ -1410,7 +1500,7 @@ async function deleteJob(id){
     renderList();
     renderCounts();
   }catch(e){
-    showMsg('ลบไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'), 'error');
+    showMsg('ลบไม่สำเร็จ: ' + friendlyError(e), 'error');
   }
 }
 
