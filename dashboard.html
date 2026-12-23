@@ -22,11 +22,11 @@
     margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
     background:var(--paper); color:var(--ink); line-height:1.5;
   }
-  .wrap{max-width:1100px; margin:0 auto; padding:20px 16px 60px;}
-  header{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+  .wrap{max-width:1180px; margin:0 auto; padding:20px 16px 60px;}
+  header{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;}
   header h1{font-size:20px; font-weight:700; margin:0 0 4px;}
   header p{font-size:12.5px; color:var(--ink-soft); margin:0;}
-  .hbtns{display:flex; gap:8px; align-items:center;}
+  .hbtns{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
   button{font-family:inherit; cursor:pointer;}
   .btn-secondary{
     padding:8px 14px; font-size:13px; font-weight:600; color:var(--ink);
@@ -36,28 +36,56 @@
 
   #connStatus{font-size:12px; padding:9px 12px; border-radius:8px; margin-bottom:14px; display:none;}
   #connStatus.err{display:block; background:var(--urgent-soft); color:var(--urgent);}
-  #connStatus.ok{display:block; background:var(--ok-soft); color:var(--ok);}
 
-  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px;}
-  @media (max-width:820px){ .kpi-grid{grid-template-columns:repeat(2,1fr);} }
-  .kpi{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px;}
-  .kpi .label{font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:6px;}
-  .kpi .value{font-size:24px; font-weight:700; color:var(--ink);}
-  .kpi .value small{font-size:13px; font-weight:600; color:var(--ink-faint);}
+  .filters{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin-bottom:14px; position:sticky; top:0; z-index:5;}
+  .filters .f{display:flex; flex-direction:column; gap:3px; min-width:120px;}
+  .filters label{font-size:11.5px; font-weight:600; color:var(--ink-soft);}
+  .filters select{padding:7px 9px; font-size:13.5px; border:1px solid var(--line); border-radius:8px; background:#fff; font-family:inherit;}
+  .filters .scope{margin-left:auto; font-size:12px; color:var(--ink-soft); align-self:center;}
+
+  .sec{font-size:15px; font-weight:700; margin:24px 0 10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .sec small{font-size:11.5px; font-weight:500; color:var(--ink-faint);}
+
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px;}
+  @media (max-width:900px){ .kpi-grid{grid-template-columns:repeat(2,1fr);} }
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:13px 14px;}
+  .kpi .label{font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:5px;}
+  .kpi .value{font-size:23px; font-weight:700; color:var(--ink); line-height:1.2;}
+  .kpi .value small{font-size:12.5px; font-weight:600; color:var(--ink-faint);}
   .kpi .sub{font-size:11px; color:var(--ink-faint); margin-top:3px;}
   .kpi.warn .value{color:var(--warn);}
   .kpi.urgent .value{color:var(--urgent);}
   .kpi.ok .value{color:var(--ok);}
   .kpi.accent .value{color:var(--accent-strong);}
+  .kpi.blue .value{color:var(--blue);}
+  .kpi.purple .value{color:var(--purple);}
 
-  .chart-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px;}
-  @media (max-width:820px){ .chart-grid{grid-template-columns:1fr;} }
-  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px;}
-  .card h2{font-size:14px; font-weight:700; margin:0 0 12px;}
-  .chart-box{position:relative; height:260px;}
-  .empty{text-align:center; padding:40px 20px; color:var(--ink-faint); font-size:13px;}
+  .chart-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:6px;}
+  .chart-grid.three{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:900px){ .chart-grid, .chart-grid.three{grid-template-columns:1fr;} }
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:15px;}
+  .card h2{font-size:13.5px; font-weight:700; margin:0 0 10px;}
+  .chart-box{position:relative; height:250px;}
+  .chart-box .empty{position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:var(--ink-faint); font-size:13px; background:#fff;}
+  .chart-box.noData .empty{display:flex;}
 
-  .note{background:var(--warn-soft); border:1px solid var(--warn); border-radius:8px; padding:12px 14px; font-size:12.5px; color:var(--ink); margin-bottom:18px;}
+  .tbl-wrap{overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:var(--radius);}
+  table{border-collapse:collapse; width:100%; font-size:12.5px; min-width:640px;}
+  th{background:#f3f1ea; color:var(--ink-soft); font-weight:700; text-align:center; padding:8px 7px; border-bottom:1px solid var(--line); white-space:nowrap; font-size:12px;}
+  td{padding:7px 7px; border-bottom:1px solid #efede6; text-align:center; white-space:nowrap;}
+  td:first-child, th:first-child{text-align:left;}
+  tr.total td{font-weight:700; background:#f8f7f2;}
+  tr.sel td{background:var(--accent-soft);}
+  td.l{text-align:left; white-space:normal; min-width:160px;}
+  td.num-bad{color:var(--urgent); font-weight:700;}
+  .pct-bar{display:inline-block; width:46px; height:6px; background:#ece9df; border-radius:3px; vertical-align:middle; margin-right:5px; overflow:hidden;}
+  .pct-bar i{display:block; height:100%; background:var(--accent);}
+  .badge{display:inline-block; padding:1px 8px; border-radius:10px; font-size:11.5px; font-weight:600;}
+  .b-top{background:var(--ok-soft); color:var(--ok);} .b-good{background:var(--blue-soft); color:var(--blue);}
+  .b-mid{background:#fff3d6; color:#7a5300;} .b-bad{background:var(--urgent-soft); color:var(--urgent);} .b-na{background:#eee; color:#777;}
+  .hint{font-size:11.5px; color:var(--ink-faint); margin:6px 2px 0;}
+
+  .note{background:var(--warn-soft); border:1px solid var(--warn); border-radius:8px; padding:11px 14px; font-size:12.5px; color:var(--ink); margin-bottom:14px;}
   .note b{color:var(--warn);}
 
   .overlay{position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:flex-start; justify-content:center; padding:20px; z-index:50; overflow-y:auto;}
@@ -70,8 +98,12 @@
   .field label{display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:5px;}
   input[type=text]{width:100%; padding:9px 10px; font-size:14px; border:1px solid var(--line); border-radius:8px; font-family:inherit;}
   .btn-primary{width:100%; padding:12px; font-size:14px; font-weight:700; color:#fff; background:var(--accent); border:none; border-radius:8px;}
-
   .loading{text-align:center; padding:60px 20px; color:var(--ink-faint); font-size:13px;}
+
+  @media print{
+    .hbtns{display:none;} .filters{position:static;}
+    body{background:#fff;} .card,.kpi,.tbl-wrap{break-inside:avoid;}
+  }
 </style>
 </head>
 <body>
@@ -83,51 +115,93 @@
     </div>
     <div class="hbtns">
       <button class="btn-secondary" onclick="loadDashboard()">🔄 รีเฟรช</button>
+      <button class="btn-secondary" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
       <button class="btn-secondary" onclick="openSettings()">⚙️ ตั้งค่า</button>
     </div>
   </header>
 
   <div id="connStatus"></div>
-
-  <div class="note">
-    <b>หมายเหตุ:</b> แดชบอร์ดนี้คำนวณจากข้อมูลที่ระบบเก็บจริงเท่านั้น —
-    <b>ไม่มี OEE</b> เนื่องจากต้องใช้ข้อมูลปริมาณการผลิตจากระบบผลิต ซึ่งระบบซ่อมบำรุงนี้ไม่มีข้อมูลส่วนนั้น
-    ส่วน <b>MTBF เป็นค่าประมาณ</b> จากระยะห่างเฉลี่ยระหว่างวันที่แจ้งซ่อมของเครื่องจักรเดียวกัน ไม่ใช่ค่าที่คำนวณจากชั่วโมงเดินเครื่องจริง
-  </div>
-
   <div id="loadingState" class="loading">กำลังโหลดข้อมูล...</div>
+
   <div id="dashboardContent" style="display:none;">
 
+    <div class="filters">
+      <div class="f"><label>ปี (พ.ศ.)</label><select id="fYear" onchange="render()"></select></div>
+      <div class="f"><label>เดือน</label><select id="fMonth" onchange="render()"></select></div>
+      <div class="f"><label>แผนกที่แจ้ง</label><select id="fDept" onchange="render()"></select></div>
+      <div class="f"><label>ประเภท</label><select id="fType" onchange="render()">
+        <option value="">ทั้งหมด</option><option value="ซ่อม">งานซ่อม</option><option value="สร้างต่อเติม">งานสร้างต่อเติม</option></select></div>
+      <div class="scope" id="scopeText"></div>
+    </div>
+
+    <div class="note">
+      <b>วิธีนับ:</b> "งานรับ" = ใบงานที่หัวหน้าแผนกอนุมัติแล้วและไม่ถูกยกเลิก · จัดเข้าเดือนตาม<b>วันที่แจ้ง</b> (เหมือนตารางแผนงานใน Google Sheet) ·
+      <b>งานล่าช้า</b> = ยังไม่เสร็จและเลยวันแผนงาน (ถ้ายังไม่มีแผนใช้วันที่ต้องการ) · ไม่มี OEE เพราะไม่มีข้อมูลปริมาณการผลิต ·
+      MTBF เป็นค่าประมาณจากระยะห่างระหว่างการแจ้งซ่อมเครื่องเดียวกัน
+    </div>
+
+    <div class="sec">📌 ภาพรวม <small id="kpiScope"></small></div>
     <div class="kpi-grid">
-      <div class="kpi"><div class="label">งานทั้งหมด</div><div class="value" id="kpiTotal">–</div></div>
-      <div class="kpi urgent"><div class="label">งานเกินกำหนด</div><div class="value" id="kpiOverdue">–</div></div>
-      <div class="kpi warn"><div class="label">รออนุมัติ</div><div class="value" id="kpiPending">–</div></div>
-      <div class="kpi accent"><div class="label">เวลาซ่อมเฉลี่ย (MTTR)</div><div class="value" id="kpiMttr">–</div></div>
+      <div class="kpi"><div class="label">งานรับทั้งหมด</div><div class="value" id="kTotal">–</div><div class="sub" id="kTotalSub"></div></div>
+      <div class="kpi ok"><div class="label">เสร็จแล้ว</div><div class="value" id="kDone">–</div></div>
+      <div class="kpi warn"><div class="label">ยังค้างอยู่</div><div class="value" id="kPend">–</div></div>
+      <div class="kpi accent"><div class="label">% สำเร็จ</div><div class="value" id="kPct">–</div></div>
 
-      <div class="kpi"><div class="label">Downtime รวม</div><div class="value" id="kpiDowntimeTotal">–</div><div class="sub" id="kpiDowntimeAvg"></div></div>
-      <div class="kpi"><div class="label">ค่าใช้จ่ายซ่อมรวม</div><div class="value" id="kpiCostTotal">–</div><div class="sub" id="kpiCostAvg"></div></div>
-      <div class="kpi"><div class="label">MTBF โดยประมาณ</div><div class="value" id="kpiMtbf">–</div><div class="sub">ระยะห่างเฉลี่ยระหว่างการแจ้งซ่อม</div></div>
-      <div class="kpi ok"><div class="label">คะแนนความพึงพอใจเฉลี่ย</div><div class="value" id="kpiScore">–</div><div class="sub" id="kpiScoreBreak"></div></div>
+      <div class="kpi urgent"><div class="label">งานล่าช้า (ค้างเกินแผน)</div><div class="value" id="kOver">–</div><div class="sub" id="kOverSub"></div></div>
+      <div class="kpi ok"><div class="label">คะแนนความพึงพอใจ</div><div class="value" id="kScore">–</div><div class="sub" id="kScoreSub"></div></div>
+      <div class="kpi accent"><div class="label">เวลาซ่อมเฉลี่ย (MTTR)</div><div class="value" id="kMttr">–</div><div class="sub" id="kMttrSub"></div></div>
+      <div class="kpi purple"><div class="label">รออนุมัติ</div><div class="value" id="kAppr">–</div><div class="sub" id="kApprSub"></div></div>
+
+      <div class="kpi blue"><div class="label">ค่าใช้จ่ายซ่อมรวม</div><div class="value" id="kCost">–</div><div class="sub" id="kCostSub"></div></div>
+      <div class="kpi blue"><div class="label">เวลาทำงานรวม</div><div class="value" id="kWork">–</div><div class="sub" id="kWorkSub"></div></div>
+      <div class="kpi"><div class="label">Downtime รวม</div><div class="value" id="kDown">–</div><div class="sub" id="kDownSub"></div></div>
+      <div class="kpi"><div class="label">MTBF โดยประมาณ</div><div class="value" id="kMtbf">–</div><div class="sub">ระยะห่างเฉลี่ยระหว่างการแจ้งซ่อม</div></div>
     </div>
 
+    <div class="sec">📅 สรุปรายเดือน <small id="monthScope"></small></div>
     <div class="chart-grid">
-      <div class="card">
-        <h2>สถานะงานซ่อมบำรุง</h2>
-        <div class="chart-box"><canvas id="chartStatus"></canvas></div>
-      </div>
-      <div class="card">
-        <h2>สถานะการอนุมัติ</h2>
-        <div class="chart-box"><canvas id="chartApproval"></canvas></div>
-      </div>
-      <div class="card">
-        <h2>สาเหตุการเสีย Top 5</h2>
-        <div class="chart-box"><canvas id="chartCauses"></canvas></div>
-      </div>
-      <div class="card">
-        <h2>เครื่องจักรที่แจ้งซ่อมบ่อยที่สุด</h2>
-        <div class="chart-box"><canvas id="chartMachines"></canvas></div>
-      </div>
+      <div class="card"><h2>งานรับ / เสร็จ / ค้าง รายเดือน</h2><div class="chart-box"><canvas id="cMonthJobs"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>ค่าใช้จ่ายซ่อม (บาท) และเวลาทำงาน (ชม.) รายเดือน</h2><div class="chart-box"><canvas id="cMonthCost"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
     </div>
+    <div class="tbl-wrap" style="margin-top:12px;"><table id="tMonth"></table></div>
+    <div class="hint">แถวที่เลือกไว้ในตัวกรองเดือนจะแรเงาเขียว · ตารางนี้แสดงครบ 12 เดือนของปีที่เลือกเสมอ</div>
+
+    <div class="sec">👷 ประสิทธิภาพช่างรายบุคคล</div>
+    <div class="tbl-wrap"><table id="tTech"></table></div>
+    <div class="hint">ระดับคะแนน: ≥4.5 ดีเยี่ยม · ≥3.5 ดี · ≥2.5 ปานกลาง · ต่ำกว่านั้นต้องปรับปรุง</div>
+
+    <div class="sec">⏱ ประสิทธิภาพช่างเทียบแผนงาน <small>เฉพาะงานที่เสร็จและมีวันแผน/วันเริ่ม/วันเสร็จครบ</small></div>
+    <div class="tbl-wrap"><table id="tPlan"></table></div>
+    <div class="hint">ระดับ (ดูจาก % เสร็จตรงเวลา): ≥90% ดีเยี่ยม · ≥75% ดี · ≥50% ปานกลาง · ต่ำกว่านั้นต้องปรับปรุง</div>
+
+    <div class="sec">🔩 แยกประเภทงาน และแผนก</div>
+    <div class="chart-grid">
+      <div class="card"><h2>จำนวนงานแยกประเภทงาน</h2><div class="chart-box"><canvas id="cCat"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>ค่าใช้จ่ายซ่อมแยกประเภทงาน (บาท)</h2><div class="chart-box"><canvas id="cCatCost"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:12px;"><table id="tCat"></table></div>
+
+    <div class="chart-grid" style="margin-top:14px;">
+      <div class="card"><h2>จำนวนงานแยกแผนก</h2><div class="chart-box"><canvas id="cDept"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>ค่าใช้จ่ายซ่อมแยกแผนก (บาท)</h2><div class="chart-box"><canvas id="cDeptCost"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:12px;"><table id="tDept"></table></div>
+
+    <div class="sec">🔍 วิเคราะห์สถานะและสาเหตุ</div>
+    <div class="chart-grid three">
+      <div class="card"><h2>สถานะงานซ่อมบำรุง</h2><div class="chart-box"><canvas id="cStatus"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>สถานะการอนุมัติ</h2><div class="chart-box"><canvas id="cAppr"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>ความเร่งด่วนของงาน</h2><div class="chart-box"><canvas id="cUrg"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+    </div>
+    <div class="chart-grid" style="margin-top:14px;">
+      <div class="card"><h2>สาเหตุการเสีย Top 5</h2><div class="chart-box"><canvas id="cCause"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>เครื่องจักรที่แจ้งซ่อมบ่อยที่สุด</h2><div class="chart-box"><canvas id="cMach"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>เครื่องจักรที่ค่าซ่อมสูงสุด (บาท)</h2><div class="chart-box"><canvas id="cMachCost"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+      <div class="card"><h2>Downtime สูงสุดแยกเครื่องจักร (ชม.)</h2><div class="chart-box"><canvas id="cMachDown"></canvas><div class="empty">ยังไม่มีข้อมูล</div></div></div>
+    </div>
+
+    <div class="sec">⚠️ งานล่าช้าที่ยังไม่เสร็จ <small id="overListScope"></small></div>
+    <div class="tbl-wrap"><table id="tOver"></table></div>
   </div>
 </div>
 
@@ -153,136 +227,285 @@
 <script>
 const REMOTE_URL_KEY = 'workorder_remote_url';
 const DEFAULT_REMOTE_URL = 'https://script.google.com/macros/s/AKfycbyjz7UjxSZII25DR2mXFHgWF6VcnYiIQ37P73ZzYQkGeBSszQWdplmltJa_hEGPJbp_Cg/exec';
+const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_M_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 
 function getRemoteUrl(){ try{ return (localStorage.getItem(REMOTE_URL_KEY) || '').trim(); }catch(e){ return ''; } }
 function setRemoteUrl(u){ try{ if(u) localStorage.setItem(REMOTE_URL_KEY, u); else localStorage.removeItem(REMOTE_URL_KEY); }catch(e){} }
-
-function openSettings(){
-  document.getElementById('remoteUrlInput').value = getRemoteUrl() || DEFAULT_REMOTE_URL;
-  document.getElementById('settingsOverlay').classList.add('show');
-}
+function openSettings(){ document.getElementById('remoteUrlInput').value = getRemoteUrl() || DEFAULT_REMOTE_URL; document.getElementById('settingsOverlay').classList.add('show'); }
 function closeSettings(){ document.getElementById('settingsOverlay').classList.remove('show'); }
-function saveRemoteUrl(){
-  const url = document.getElementById('remoteUrlInput').value.trim();
-  setRemoteUrl(url);
-  closeSettings();
-  loadDashboard();
-}
+function saveRemoteUrl(){ setRemoteUrl(document.getElementById('remoteUrlInput').value.trim()); closeSettings(); loadDashboard(); }
 
-const PALETTE = ['#0f6e56','#0c447c','#993c1d','#6b21a8','#27500a','#791f1f','#8b918c'];
+const PALETTE = ['#0f6e56','#0c447c','#993c1d','#6b21a8','#27500a','#791f1f','#b8860b','#8b918c'];
 let charts = {};
+let ALL = [];
 
-function fmtNum(n){ return n === null || n === undefined ? '–' : Number(n).toLocaleString('th-TH'); }
-function fmtMinutes(m){
-  if(m === null || m === undefined) return '–';
-  const h = Math.floor(m/60), mm = Math.round(m%60);
-  return h > 0 ? `${h} ชม. ${mm} นาที` : `${mm} นาที`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (n,d=0) => n==null||isNaN(n) ? '–' : Number(n).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sum = a => a.reduce((x,y)=>x+y,0);
+const avg = a => a.length ? sum(a)/a.length : null;
+function fmtMin(m){
+  if(m==null||isNaN(m)) return '–';
+  m = Math.round(m); const h = Math.floor(m/60), mm = m%60;
+  return h>0 ? `${h} ชม. ${mm} นาที` : `${mm} นาที`;
+}
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function yearBE(s){ if(!s) return null; const y=+String(s).slice(0,4); if(!y) return null; return y<2400 ? y+543 : y; }
+function monthOf(s){ if(!s) return null; const m=+String(s).slice(5,7); return m>=1&&m<=12 ? m : null; }
+function dayDiff(a,b){ return Math.round((new Date(a+'T00:00:00') - new Date(b+'T00:00:00'))/86400000); }
+
+const isCounted = j => j.approval==='approved' && j.status!=='ยกเลิก';
+const isDone = j => j.status==='เสร็จ';
+const dueOf = j => j.plan || j.needed || '';
+function isOverdueNow(j){ const d=dueOf(j); return isCounted(j) && !isDone(j) && d && d < todayStr(); }
+function isFinishedLate(j){ return isCounted(j) && isDone(j) && j.plan && j.finish && j.finish > j.plan; }
+
+function levelScore(v){ if(v==null) return '<span class="badge b-na">รอข้อมูล</span>';
+  return v>=4.5?'<span class="badge b-top">⭐ ดีเยี่ยม</span>':v>=3.5?'<span class="badge b-good">✅ ดี</span>':v>=2.5?'<span class="badge b-mid">⚠️ ปานกลาง</span>':'<span class="badge b-bad">❗ ต้องปรับปรุง</span>'; }
+function levelPct(v){ if(v==null) return '<span class="badge b-na">รอข้อมูล</span>';
+  return v>=.9?'<span class="badge b-top">⭐ ดีเยี่ยม</span>':v>=.75?'<span class="badge b-good">✅ ดี</span>':v>=.5?'<span class="badge b-mid">⚠️ ปานกลาง</span>':'<span class="badge b-bad">❗ ต้องปรับปรุง</span>'; }
+function pctCell(p){ if(p==null) return '–'; const w=Math.max(0,Math.min(100,p*100)); return `<span class="pct-bar"><i style="width:${w}%"></i></span>${fmt(p*100,0)}%`; }
+
+function stats(list){
+  const counted = list.filter(isCounted);
+  const done = counted.filter(isDone);
+  const q = counted.map(j=>j.q).filter(v=>v>0), t = counted.map(j=>j.t).filter(v=>v>0), s = counted.map(j=>j.s).filter(v=>v>0);
+  const aq=avg(q), at=avg(t), as=avg(s);
+  const parts=[aq,at,as].filter(v=>v!=null);
+  const mins = counted.map(j=>j.minutes).filter(v=>v!=null);
+  const costs = counted.map(j=>j.cost).filter(v=>v!=null);
+  const downs = counted.map(j=>j.downtime).filter(v=>v!=null);
+  const overdue = counted.filter(isOverdueNow).length;
+  const lateDone = counted.filter(isFinishedLate).length;
+  return {
+    total: counted.length, done: done.length, pend: counted.length-done.length,
+    pct: counted.length ? done.length/counted.length : null,
+    overdue, lateDone, lateCum: overdue+lateDone,
+    q:aq, t:at, s:as, score: parts.length? avg(parts):null,
+    minSum: sum(mins), minN: mins.length,
+    avgMin: done.length ? sum(mins)/done.length : null,
+    costSum: sum(costs), costN: costs.length, costAvg: costs.length? sum(costs)/costs.length : null,
+    downSum: sum(downs), downN: downs.length, downAvg: downs.length? sum(downs)/downs.length : null
+  };
 }
 
 function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
-
-function renderDonut(canvasId, labels, values, colors){
-  destroyChart(canvasId);
-  const ctx = document.getElementById(canvasId).getContext('2d');
-  if(!values.length || values.every(v=>!v)){
-    ctx.canvas.parentElement.innerHTML = '<div class="empty">ยังไม่มีข้อมูล</div>';
-    return;
-  }
-  charts[canvasId] = new Chart(ctx, {
-    type: 'doughnut',
-    data: { labels, datasets: [{ data: values, backgroundColor: colors || PALETTE }] },
-    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, boxWidth:12 } } } }
-  });
+function mkChart(id, cfg, hasData){
+  destroyChart(id);
+  $(id).parentElement.classList.toggle('noData', !hasData);
+  if(!hasData) return;
+  charts[id] = new Chart($(id).getContext('2d'), cfg);
+}
+function donut(id, labels, values, colors){
+  mkChart(id,{type:'doughnut',data:{labels,datasets:[{data:values,backgroundColor:colors||PALETTE}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}}}}, values.some(v=>v>0));
+}
+function hbar(id, labels, values, color, unit){
+  mkChart(id,{type:'bar',data:{labels,datasets:[{data:values,backgroundColor:color,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.parsed.x, unit==='ชม.'?1:0)+' '+(unit||'')}}},
+      scales:{x:{beginAtZero:true,ticks:{precision:0}}}}}, values.length>0);
 }
 
-function renderBar(canvasId, labels, values, color){
-  destroyChart(canvasId);
-  const ctx = document.getElementById(canvasId).getContext('2d');
-  if(!values.length){
-    ctx.canvas.parentElement.innerHTML = '<div class="empty">ยังไม่มีข้อมูล</div>';
-    return;
-  }
-  charts[canvasId] = new Chart(ctx, {
-    type: 'bar',
-    data: { labels, datasets: [{ data: values, backgroundColor: color || '#0f6e56', borderRadius:4 }] },
-    options: {
-      responsive:true, maintainAspectRatio:false, indexAxis:'y',
-      plugins:{ legend:{ display:false } },
-      scales:{ x:{ beginAtZero:true, ticks:{ precision:0 } } }
-    }
-  });
+function fillFilters(){
+  const years = [...new Set(ALL.map(j=>yearBE(j.reported)).filter(Boolean))];
+  const cur = new Date().getFullYear()+543; if(!years.includes(cur)) years.push(cur);
+  years.sort((a,b)=>b-a);
+  const prevY = $('fYear').value;
+  $('fYear').innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  $('fYear').value = years.includes(+prevY) ? prevY : (ALL.some(j=>yearBE(j.reported)===cur) ? cur : years[0]);
+  const prevM = $('fMonth').value;
+  $('fMonth').innerHTML = '<option value="">ทั้งปี</option>' + TH_MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  $('fMonth').value = prevM || '';
+  const depts = [...new Set(ALL.map(j=>j.dept).filter(Boolean))].sort();
+  const prevD = $('fDept').value;
+  $('fDept').innerHTML = '<option value="">ทุกแผนก</option>' + depts.map(d=>`<option>${esc(d)}</option>`).join('');
+  $('fDept').value = depts.includes(prevD) ? prevD : '';
+}
+
+function render(){
+  const year = +$('fYear').value, month = +$('fMonth').value || 0;
+  const dept = $('fDept').value, type = $('fType').value;
+  const base = ALL.filter(j => yearBE(j.reported)===year && (!dept||j.dept===dept) && (!type||j.type===type));
+  const inMonth = month ? base.filter(j=>monthOf(j.reported)===month) : base;
+  const scope = `${month?TH_MONTHS[month-1]+' ':'ทั้งปี '}${year}${dept?' · แผนก '+dept:''}${type?' · '+type:''}`;
+  $('scopeText').textContent = `กำลังแสดง: ${scope} · ${inMonth.length} ใบแจ้ง`;
+  $('kpiScope').textContent = scope;
+  $('monthScope').textContent = `ปี ${year}`+(dept?' · แผนก '+dept:'')+(type?' · '+type:'');
+
+  const S = stats(inMonth);
+  $('kTotal').textContent = fmt(S.total);
+  $('kTotalSub').textContent = inMonth.length-S.total>0 ? `(ไม่รวมรออนุมัติ/ปฏิเสธ/ยกเลิก ${inMonth.length-S.total} ใบ)` : '';
+  $('kDone').textContent = fmt(S.done);
+  $('kPend').textContent = fmt(S.pend);
+  $('kPct').textContent = S.pct==null ? '–' : fmt(S.pct*100,1)+'%';
+  $('kOver').textContent = fmt(S.overdue);
+  $('kOverSub').textContent = `สถิติสะสม ${S.lateCum} งาน (ค้างเกินแผน ${S.overdue} + เสร็จล่าช้า ${S.lateDone})`;
+  $('kScore').innerHTML = S.score==null ? '–' : fmt(S.score,1)+' <small>/ 5</small>';
+  $('kScoreSub').textContent = S.score==null ? '' : `คุณภาพ ${fmt(S.q,1)} · เวลา ${fmt(S.t,1)} · บริการ ${fmt(S.s,1)}`;
+  $('kMttr').textContent = fmtMin(S.avgMin);
+  $('kMttrSub').textContent = S.avgMin==null ? '' : 'เวลาทำงานรวม ÷ จำนวนงานที่เสร็จ';
+  const pendAppr = inMonth.filter(j=>j.approval==='pending').length, rej = inMonth.filter(j=>j.approval==='rejected').length;
+  $('kAppr').textContent = fmt(pendAppr);
+  $('kApprSub').textContent = rej ? `ถูกปฏิเสธ ${rej} ใบ` : '';
+  $('kCost').textContent = S.costN ? fmt(S.costSum)+' บาท' : '–';
+  $('kCostSub').textContent = S.costN ? `เฉลี่ย ${fmt(S.costAvg)} บาท/งาน (${S.costN} งานที่มีค่าใช้จ่าย)` : '';
+  $('kWork').textContent = S.minN ? fmt(S.minSum/60,1)+' ชม.' : '–';
+  $('kWorkSub').textContent = S.minN ? `${fmt(S.minSum)} นาที` : '';
+  $('kDown').textContent = S.downN ? fmt(S.downSum,1)+' ชม.' : '–';
+  $('kDownSub').textContent = S.downN ? `เฉลี่ย ${fmt(S.downAvg,1)} ชม./งาน` : '';
+  const byM = {}; inMonth.filter(isCounted).forEach(j=>{ if(j.machine&&j.reported) (byM[j.machine]=byM[j.machine]||[]).push(j.reported); });
+  const gaps=[]; Object.values(byM).forEach(ds=>{ ds.sort(); for(let i=1;i<ds.length;i++) gaps.push(dayDiff(ds[i],ds[i-1])); });
+  $('kMtbf').textContent = gaps.length ? fmt(avg(gaps),1)+' วัน' : '–';
+
+  renderMonthly(base, month);
+  renderTech(inMonth);
+  renderPlan(inMonth);
+  renderCategory(inMonth);
+  renderDept(inMonth);
+  renderAnalysis(inMonth);
+  renderOverList(inMonth);
+}
+
+function renderMonthly(base, selMonth){
+  const rows = TH_MONTHS.map((name,i)=>({name, m:i+1, s:stats(base.filter(j=>monthOf(j.reported)===i+1))}));
+  const T = stats(base);
+  const head = `<thead><tr><th>เดือน</th><th>งานรับ</th><th>เสร็จ</th><th>ค้าง</th><th>% สำเร็จ</th><th>งานล่าช้า</th><th>ล่าช้าสะสม</th>
+    <th>คุณภาพ</th><th>เวลา</th><th>บริการ</th><th>คะแนน</th><th>รวมนาที</th><th>เฉลี่ยนาที/งาน</th><th>ค่าใช้จ่าย (บาท)</th><th>Downtime (ชม.)</th></tr></thead>`;
+  const line = (label,s,cls)=>`<tr class="${cls||''}"><td>${label}</td><td>${s.total||'–'}</td><td>${s.total?s.done:'–'}</td><td>${s.total?s.pend:'–'}</td>
+    <td>${pctCell(s.pct)}</td><td class="${s.overdue?'num-bad':''}">${s.total?s.overdue:'–'}</td><td>${s.total?s.lateCum:'–'}</td>
+    <td>${fmt(s.q,1)}</td><td>${fmt(s.t,1)}</td><td>${fmt(s.s,1)}</td><td><b>${fmt(s.score,1)}</b></td>
+    <td>${s.minN?fmt(s.minSum):'–'}</td><td>${s.avgMin!=null?fmt(s.avgMin):'–'}</td><td>${s.costN?fmt(s.costSum):'–'}</td><td>${s.downN?fmt(s.downSum,1):'–'}</td></tr>`;
+  $('tMonth').innerHTML = head + '<tbody>' + rows.map(r=>line(r.name,r.s,r.m===selMonth?'sel':'')).join('') + line('รวมทั้งปี',T,'total') + '</tbody>';
+
+  mkChart('cMonthJobs',{type:'bar',data:{labels:TH_M_SHORT,datasets:[
+    {label:'งานรับ',data:rows.map(r=>r.s.total),backgroundColor:'#0c447c',borderRadius:3},
+    {label:'เสร็จ',data:rows.map(r=>r.s.done),backgroundColor:'#27500a',borderRadius:3},
+    {label:'ค้าง',data:rows.map(r=>r.s.pend),backgroundColor:'#993c1d',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}}, rows.some(r=>r.s.total>0));
+  mkChart('cMonthCost',{data:{labels:TH_M_SHORT,datasets:[
+    {type:'bar',label:'ค่าใช้จ่าย (บาท)',data:rows.map(r=>r.s.costSum),backgroundColor:'#0f6e56',borderRadius:3,yAxisID:'y'},
+    {type:'line',label:'เวลาทำงาน (ชม.)',data:rows.map(r=>+(r.s.minSum/60).toFixed(1)),borderColor:'#b8860b',backgroundColor:'#b8860b',tension:.25,yAxisID:'y1'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+      scales:{y:{beginAtZero:true,position:'left'},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false}}}}},
+    rows.some(r=>r.s.costSum>0||r.s.minSum>0));
+}
+
+const NOASSIGN='(ยังไม่มอบหมาย)';
+function renderTech(list){
+  const counted = list.filter(isCounted);
+  const names = [...new Set(counted.map(j=>j.assignee||NOASSIGN))].sort((a,b)=>(a===NOASSIGN)-(b===NOASSIGN)||a.localeCompare(b,'th'));
+  if(!names.length){ $('tTech').innerHTML='<tbody><tr><td class="l" style="text-align:center">ยังไม่มีข้อมูล</td></tr></tbody>'; return; }
+  const head = `<thead><tr><th>ชื่อช่าง</th><th>งานรับ</th><th>เสร็จ</th><th>ค้าง</th><th>% สำเร็จ</th><th>คุณภาพ</th><th>เวลา</th><th>บริการ</th><th>คะแนน</th><th>ระดับ</th><th>รวมนาที</th><th>เฉลี่ยนาที/งาน</th><th>ค่าใช้จ่าย (บาท)</th></tr></thead>`;
+  const line=(n,s,tot)=>`<tr class="${tot?'total':''}"><td>${esc(n)}</td><td>${s.total}</td><td>${s.done}</td><td>${s.pend}</td><td>${pctCell(s.pct)}</td>
+    <td>${fmt(s.q,1)}</td><td>${fmt(s.t,1)}</td><td>${fmt(s.s,1)}</td><td><b>${fmt(s.score,1)}</b></td><td>${tot?'':levelScore(s.score)}</td>
+    <td>${s.minN?fmt(s.minSum):'–'}</td><td>${s.avgMin!=null?fmt(s.avgMin):'–'}</td><td>${s.costN?fmt(s.costSum):'–'}</td></tr>`;
+  $('tTech').innerHTML = head+'<tbody>'+names.map(n=>line(n,stats(counted.filter(j=>(j.assignee||NOASSIGN)===n)))).join('')+line('รวม/เฉลี่ย',stats(counted),true)+'</tbody>';
+}
+
+function renderPlan(list){
+  const el = list.filter(j=>isCounted(j)&&isDone(j)&&j.plan&&j.start&&j.finish&&j.assignee);
+  const names=[...new Set(el.map(j=>j.assignee))].sort((a,b)=>a.localeCompare(b,'th'));
+  if(!names.length){ $('tPlan').innerHTML='<tbody><tr><td class="l" style="text-align:center">ยังไม่มีงานที่เสร็จและมีวันแผน/วันเริ่ม/วันเสร็จครบ</td></tr></tbody>'; return; }
+  const calc = a=>{
+    const n=a.length, sOk=a.filter(j=>j.start<=j.plan).length, fOk=a.filter(j=>j.finish<=j.plan).length;
+    return {n, sOk, sLate:n-sOk, sPct:n?sOk/n:null, fOk, fLate:n-fOk, fPct:n?fOk/n:null,
+      diff: n? avg(a.map(j=>dayDiff(j.finish,j.plan))):null, dur: n? avg(a.map(j=>dayDiff(j.finish,j.start))):null};
+  };
+  const head=`<thead><tr><th>ชื่อช่าง</th><th>งานเสร็จ<br>(ข้อมูลครบ)</th><th>เริ่มตรง/<br>เร็วกว่าแผน</th><th>เริ่มช้า<br>กว่าแผน</th><th>% เริ่มตรงเวลา</th>
+   <th>เสร็จตรง/<br>เร็วกว่าแผน</th><th>เสร็จช้า<br>กว่าแผน</th><th>% เสร็จตรงเวลา</th><th>ส่วนต่างเฉลี่ย (วัน)</th><th>ระยะทำงานจริงเฉลี่ย (วัน)</th><th>ระดับ</th></tr></thead>`;
+  const line=(nm,c,tot)=>`<tr class="${tot?'total':''}"><td>${esc(nm)}</td><td>${c.n}</td><td>${c.sOk}</td><td class="${c.sLate?'num-bad':''}">${c.sLate}</td><td>${pctCell(c.sPct)}</td>
+    <td>${c.fOk}</td><td class="${c.fLate?'num-bad':''}">${c.fLate}</td><td>${pctCell(c.fPct)}</td><td>${c.diff!=null?(c.diff>0?'+':'')+fmt(c.diff,1):'–'}</td><td>${fmt(c.dur,1)}</td><td>${tot?'':levelPct(c.fPct)}</td></tr>`;
+  $('tPlan').innerHTML=head+'<tbody>'+names.map(n=>line(n,calc(el.filter(j=>j.assignee===n)))).join('')+line('รวม/เฉลี่ย',calc(el),true)+'</tbody>';
+}
+
+function groupBy(list, keyFn){ const m={}; list.forEach(j=>{ const k=keyFn(j)||'(ไม่ระบุ)'; (m[k]=m[k]||[]).push(j); }); return m; }
+
+function renderCategory(list){
+  const counted=list.filter(isCounted);
+  const g=groupBy(counted,j=>j.category);
+  const names=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+  const rows=names.map(n=>({n,s:stats(g[n])}));
+  const head='<thead><tr><th>ประเภทงาน</th><th>งานทั้งหมด</th><th>เสร็จ</th><th>ค้าง</th><th>% สำเร็จ</th><th>ล่าช้า</th><th>รวมนาที</th><th>เฉลี่ยนาที/งาน</th><th>ค่าใช้จ่าย (บาท)</th><th>เฉลี่ย/งาน</th><th>Downtime (ชม.)</th></tr></thead>';
+  const line=(n,s,t)=>`<tr class="${t?'total':''}"><td>${esc(n)}</td><td>${s.total}</td><td>${s.done}</td><td>${s.pend}</td><td>${pctCell(s.pct)}</td><td class="${s.overdue?'num-bad':''}">${s.overdue}</td>
+    <td>${s.minN?fmt(s.minSum):'–'}</td><td>${s.avgMin!=null?fmt(s.avgMin):'–'}</td><td>${s.costN?fmt(s.costSum):'–'}</td><td>${s.costN?fmt(s.costAvg):'–'}</td><td>${s.downN?fmt(s.downSum,1):'–'}</td></tr>`;
+  $('tCat').innerHTML = rows.length ? head+'<tbody>'+rows.map(r=>line(r.n,r.s)).join('')+line('รวมทั้งหมด',stats(counted),true)+'</tbody>' : '<tbody><tr><td class="l" style="text-align:center">ยังไม่มีข้อมูล</td></tr></tbody>';
+  donut('cCat',rows.map(r=>r.n),rows.map(r=>r.s.total));
+  const cr=rows.filter(r=>r.s.costSum>0);
+  hbar('cCatCost',cr.map(r=>r.n),cr.map(r=>r.s.costSum),'#0f6e56','บาท');
+}
+
+function renderDept(list){
+  const counted=list.filter(isCounted);
+  const g=groupBy(counted,j=>j.dept);
+  const names=Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b));
+  const rows=names.map(n=>({n,s:stats(g[n])}));
+  const head='<thead><tr><th>แผนก</th><th>งานทั้งหมด</th><th>เสร็จ</th><th>ค้าง</th><th>% สำเร็จ</th><th>ล่าช้า</th><th>ค่าใช้จ่าย (บาท)</th><th>Downtime (ชม.)</th></tr></thead>';
+  const line=(n,s,t)=>`<tr class="${t?'total':''}"><td>${esc(n)}</td><td>${s.total}</td><td>${s.done}</td><td>${s.pend}</td><td>${pctCell(s.pct)}</td><td class="${s.overdue?'num-bad':''}">${s.overdue}</td><td>${s.costN?fmt(s.costSum):'–'}</td><td>${s.downN?fmt(s.downSum,1):'–'}</td></tr>`;
+  $('tDept').innerHTML = rows.length ? head+'<tbody>'+rows.map(r=>line(r.n,r.s)).join('')+line('รวมทั้งหมด',stats(counted),true)+'</tbody>' : '<tbody><tr><td class="l" style="text-align:center">ยังไม่มีข้อมูล</td></tr></tbody>';
+  const top=rows.slice(0,10);
+  hbar('cDept',top.map(r=>r.n),top.map(r=>r.s.total),'#0c447c','งาน');
+  const cr=rows.filter(r=>r.s.costSum>0).sort((a,b)=>b.s.costSum-a.s.costSum).slice(0,10);
+  hbar('cDeptCost',cr.map(r=>r.n),cr.map(r=>r.s.costSum),'#6b21a8','บาท');
+}
+
+function renderAnalysis(list){
+  const st={'รอมอบหมาย':0,'กำลังดำเนินการ':0,'เสร็จ':0,'ยกเลิก':0};
+  list.filter(j=>j.approval==='approved').forEach(j=>{ if(st[j.status]!=null) st[j.status]++; });
+  donut('cStatus',Object.keys(st),Object.values(st),['#993c1d','#0c447c','#27500a','#8b918c']);
+  const ap={pending:0,approved:0,rejected:0}; list.forEach(j=>{ if(ap[j.approval]!=null) ap[j.approval]++; });
+  donut('cAppr',['รออนุมัติ','อนุมัติแล้ว','ถูกปฏิเสธ'],[ap.pending,ap.approved,ap.rejected],['#6b21a8','#27500a','#791f1f']);
+  const counted=list.filter(isCounted);
+  const ug=groupBy(counted,j=>j.urgency);
+  donut('cUrg',Object.keys(ug),Object.values(ug).map(a=>a.length),['#791f1f','#993c1d','#0c447c','#8b918c']);
+
+  const cc=groupBy(counted.filter(j=>j.cause),j=>j.cause);
+  const topC=Object.entries(cc).map(([k,a])=>[k,a.length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  hbar('cCause',topC.map(x=>x[0]),topC.map(x=>x[1]),'#993c1d','งาน');
+  const mg=groupBy(counted.filter(j=>j.machine),j=>j.machine);
+  const topM=Object.entries(mg).map(([k,a])=>[k,a.length]).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  hbar('cMach',topM.map(x=>x[0]),topM.map(x=>x[1]),'#0f6e56','งาน');
+  const mc=Object.entries(mg).map(([k,a])=>[k,sum(a.map(j=>j.cost||0))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  hbar('cMachCost',mc.map(x=>x[0]),mc.map(x=>x[1]),'#0c447c','บาท');
+  const md=Object.entries(mg).map(([k,a])=>[k,sum(a.map(j=>j.downtime||0))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  hbar('cMachDown',md.map(x=>x[0]),md.map(x=>x[1]),'#b8860b','ชม.');
+}
+
+function renderOverList(list){
+  const od=list.filter(isOverdueNow).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
+  $('overListScope').textContent = od.length ? `${od.length} งาน · เรียงจากเลยกำหนดนานที่สุด` : '';
+  if(!od.length){ $('tOver').innerHTML='<tbody><tr><td class="l" style="text-align:center;color:var(--ok)">✅ ไม่มีงานล่าช้า</td></tr></tbody>'; return; }
+  const today=todayStr();
+  $('tOver').innerHTML='<thead><tr><th>เลขที่</th><th>วันที่แจ้ง</th><th>แผนก</th><th>เครื่องจักร / รายละเอียด</th><th>ช่าง</th><th>สถานะ</th><th>กำหนด</th><th>ล่าช้า (วัน)</th></tr></thead><tbody>'+
+   od.slice(0,50).map(j=>`<tr><td>${esc(j.no||'–')}</td><td>${esc(j.reported)}</td><td>${esc(j.dept)}</td><td class="l">${esc(j.machine?j.machine+' — ':'')}${esc(j.desc)}</td><td>${esc(j.assignee||'–')}</td><td>${esc(j.status)}</td><td>${esc(dueOf(j))}</td><td class="num-bad">${dayDiff(today,dueOf(j))}</td></tr>`).join('')+'</tbody>';
 }
 
 async function loadDashboard(){
   const url = getRemoteUrl() || DEFAULT_REMOTE_URL;
-  const statusEl = document.getElementById('connStatus');
-  const loadingEl = document.getElementById('loadingState');
-  const contentEl = document.getElementById('dashboardContent');
-  statusEl.className = ''; statusEl.textContent = '';
-  loadingEl.style.display = 'block';
-  contentEl.style.display = 'none';
-
-  if(!url){
-    statusEl.className = 'err';
-    statusEl.textContent = 'ยังไม่ได้ตั้งค่า Web App URL — กด ⚙️ เพื่อตั้งค่า';
-    loadingEl.style.display = 'none';
-    return;
-  }
-
+  const statusEl=$('connStatus'), loadingEl=$('loadingState'), contentEl=$('dashboardContent');
+  statusEl.className=''; statusEl.textContent='';
+  if(!ALL.length){ loadingEl.style.display='block'; contentEl.style.display='none'; }
+  if(!url){ statusEl.className='err'; statusEl.textContent='ยังไม่ได้ตั้งค่า Web App URL — กด ⚙️ เพื่อตั้งค่า'; loadingEl.style.display='none'; return; }
   try{
     const res = await fetch(`${url}?action=dashboard`);
-    if(!res.ok) throw new Error('HTTP ' + res.status);
+    if(!res.ok) throw new Error('HTTP '+res.status);
     const d = await res.json();
-
-    document.getElementById('lastUpdated').textContent =
-      'ข้อมูลล่าสุด: ' + new Date(d.generated_at).toLocaleString('th-TH');
-
-    document.getElementById('kpiTotal').textContent = fmtNum(d.total_jobs);
-    document.getElementById('kpiOverdue').textContent = fmtNum(d.overdue_count);
-    document.getElementById('kpiPending').textContent = fmtNum(d.by_approval ? d.by_approval.pending : null);
-    document.getElementById('kpiMttr').textContent = fmtMinutes(d.mttr_minutes);
-
-    document.getElementById('kpiDowntimeTotal').textContent = d.downtime_total_hours != null ? d.downtime_total_hours + ' ชม.' : '–';
-    document.getElementById('kpiDowntimeAvg').textContent = d.downtime_avg_hours != null ? `เฉลี่ย ${d.downtime_avg_hours} ชม./งาน` : '';
-
-    document.getElementById('kpiCostTotal').textContent = d.cost_total != null ? fmtNum(d.cost_total) + ' บาท' : '–';
-    document.getElementById('kpiCostAvg').textContent = d.cost_avg != null ? `เฉลี่ย ${fmtNum(d.cost_avg)} บาท/งาน` : '';
-
-    document.getElementById('kpiMtbf').textContent = d.mtbf_days_proxy != null ? d.mtbf_days_proxy + ' วัน' : '–';
-
-    const scores = [d.avg_quality, d.avg_time_score, d.avg_service_score].filter(v => v != null);
-    const scoreAvg = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : null;
-    document.getElementById('kpiScore').innerHTML = scoreAvg ? scoreAvg + ' <small>/ 5</small>' : '–';
-    document.getElementById('kpiScoreBreak').textContent =
-      (d.avg_quality!=null || d.avg_time_score!=null || d.avg_service_score!=null)
-        ? `คุณภาพ ${d.avg_quality ?? '–'} · เวลา ${d.avg_time_score ?? '–'} · บริการ ${d.avg_service_score ?? '–'}`
-        : '';
-
-    renderDonut('chartStatus',
-      Object.keys(d.by_status), Object.values(d.by_status),
-      ['#993c1d','#0c447c','#27500a','#8b918c']);
-
-    renderDonut('chartApproval',
-      ['รออนุมัติ','อนุมัติแล้ว','ถูกปฏิเสธ'],
-      [d.by_approval.pending, d.by_approval.approved, d.by_approval.rejected],
-      ['#6b21a8','#27500a','#791f1f']);
-
-    renderBar('chartCauses',
-      d.top_causes.map(c=>c.cause), d.top_causes.map(c=>c.count), '#993c1d');
-
-    renderBar('chartMachines',
-      d.top_machines.map(m=>m.machine), d.top_machines.map(m=>m.count), '#0f6e56');
-
-    loadingEl.style.display = 'none';
-    contentEl.style.display = 'block';
+    if(d.error) throw new Error(d.error);
+    if(!Array.isArray(d.jobs)) throw new Error('เซิร์ฟเวอร์ยังเป็น Code.gs เวอร์ชันเก่า — ให้วาง Code.gs ใหม่แล้ว Deploy เป็น New version');
+    ALL=d.jobs;
+    $('lastUpdated').textContent='ข้อมูลล่าสุด: '+new Date(d.generated_at).toLocaleString('th-TH');
+    fillFilters();
+    loadingEl.style.display='none'; contentEl.style.display='block';
+    render();
   }catch(e){
-    statusEl.className = 'err';
-    statusEl.textContent = '❌ โหลดข้อมูลไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ') + ' — ตรวจสอบลิงก์ที่ตั้งค่าไว้';
-    loadingEl.style.display = 'none';
+    statusEl.className='err';
+    statusEl.textContent='❌ โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message?e.message:'ไม่ทราบสาเหตุ')+' — ตรวจสอบลิงก์ที่ตั้งค่าไว้';
+    loadingEl.style.display='none';
+    if(ALL.length) contentEl.style.display='block';
   }
 }
-
 loadDashboard();
+setInterval(()=>{ if(!document.hidden && !$('settingsOverlay').classList.contains('show')) loadDashboard(); }, 120000);
 </script>
 </body>
 </html>
