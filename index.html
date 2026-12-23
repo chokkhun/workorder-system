@@ -300,6 +300,15 @@
           <input type="text" id="statusSearchText" oninput="renderStatusList()" placeholder="พิมพ์คำค้นหา">
         </div>
       </div>
+      <div class="field">
+        <label>กรองตามสถานะ</label>
+        <select id="statusFilterSelect" onchange="renderStatusList()">
+          <option value="">ทั้งหมด</option><option value="รออนุมัติ">รออนุมัติ</option><option value="ถูกปฏิเสธ">ถูกปฏิเสธ</option>
+          <option value="รอมอบหมาย">อนุมัติแล้ว รอมอบหมาย</option><option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+          <option value="เสร็จ">เสร็จ</option><option value="ยกเลิก">ยกเลิก</option>
+        </select>
+      </div>
+      <div id="statusSummary" style="font-size:13px; color:var(--muted);"></div>
     </div>
     <div id="statusList"></div>
   </div>
@@ -315,17 +324,18 @@
     <div id="approveList"></div>
   </div>
 
-  <!-- EXPORT PANEL -->
+  <!-- EXPORT PANEL: push approved jobs into the Google Sheet monthly master (maintenance decides) -->
   <div class="panel" id="panel-export">
     <div class="card export-box">
       <div class="big" id="exportCount">0</div>
-      <p>รายการที่อนุมัติแล้ว รอซิงค์เข้าไฟล์ Excel</p>
-      <button class="btn-primary" style="margin-top:10px;" onclick="exportData()">ดาวน์โหลดไฟล์สำหรับซิงค์ (JSON)</button>
-      <p style="margin-top:16px;">นำไฟล์ที่ดาวน์โหลด ไปรันคำสั่ง<br><code>python sync_to_master.py master.xlsx export.json</code></p>
+      <p>ใบงานที่อนุมัติแล้ว รอฝ่ายซ่อมบำรุงส่งเข้าตารางแผนงาน (Google Sheet)</p>
+      <p style="font-size:13px; color:var(--muted);">ใบงานทุกใบยังคงอยู่ในระบบ ไม่ถูกลบหลังส่ง</p>
+      <button class="btn-primary" style="margin-top:10px;" onclick="pushSelectedToMaster()">ส่งรายการที่เลือกเข้าตารางแผนงาน</button>
     </div>
+    <div class="card"><h2 style="font-size:16px;">รอส่งเข้าตารางแผนงาน</h2><div id="pushPendingList"></div></div>
+    <div class="card"><h2 style="font-size:16px;">ส่งเข้าตารางแผนงานแล้ว</h2><div id="pushDoneList"></div></div>
     <div class="card" style="text-align:center;">
-      <p style="margin-bottom:10px;">หลังจากรันสคริปต์สำเร็จและตรวจสอบไฟล์ Excel แล้ว กดยืนยันเพื่อ<b>ลบรายการที่ซิงค์แล้วออกจากระบบนี้</b> (ข้อมูลจะยังอยู่ในไฟล์ Excel ตามปกติ)</p>
-      <button class="btn-secondary" onclick="confirmSynced()">ยืนยันว่าซิงค์เข้า Excel เรียบร้อยแล้ว — ลบออกจากระบบ</button>
+      <button class="btn-secondary" onclick="exportData()">ดาวน์โหลดสำรองข้อมูล (JSON)</button>
     </div>
   </div>
 </div>
@@ -692,6 +702,7 @@ async function loadJobs(){
   renderRejectedBanner();
   if(document.getElementById('panel-approve')?.classList.contains('active')) renderApprovalList();
   if(document.getElementById('panel-status')?.classList.contains('active')) renderStatusList();
+  if(document.getElementById('panel-export')?.classList.contains('active') && !document.querySelector('.push-chk:not(:checked)')) renderPushLists();
 }
 
 function showConnStatus(kind){
@@ -804,11 +815,11 @@ document.querySelectorAll('.tab').forEach(t=>{
     t.classList.add('active');
     document.getElementById('panel-'+t.dataset.tab).classList.add('active');
     if(t.dataset.tab==='list') renderList();
-    if(t.dataset.tab==='export') renderCounts();
+    if(t.dataset.tab==='export'){ renderCounts(); renderPushLists(); }
     if(t.dataset.tab==='approve') renderApprovalList();
     if(t.dataset.tab==='status') renderStatusList();
     // ดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์ทุกครั้งที่เปิดแท็บเหล่านี้ (หัวหน้าจะเห็นใบงานที่เพิ่งแจ้งโดยไม่ต้องรีโหลดหน้า)
-    if(['list','approve','status'].includes(t.dataset.tab) && storageMode === 'remote') loadJobs();
+    if(['list','approve','status','export'].includes(t.dataset.tab) && storageMode === 'remote') loadJobs();
   });
 });
 
@@ -1008,6 +1019,12 @@ function renderStatusList(){
   }
   let items = Object.values(jobs).filter(j=>j.department===dept);
   if(q) items = items.filter(j=>(j.description||'').toLowerCase().includes(q));
+  const stageOf = j => j.approval_status==='pending' ? 'รออนุมัติ' : j.approval_status==='rejected' ? 'ถูกปฏิเสธ' : j.status;
+  const sf = document.getElementById('statusFilterSelect').value;
+  const sum = {};
+  items.forEach(j=>{ const k=stageOf(j); sum[k]=(sum[k]||0)+1; });
+  document.getElementById('statusSummary').textContent = items.length ? 'สรุป: ' + Object.entries(sum).map(([k,v])=>k+' '+v).join(' · ') : '';
+  if(sf) items = items.filter(j=>stageOf(j)===sf);
   items.sort((a,b)=> (b.created_at||0)-(a.created_at||0));
 
   if(items.length===0){
@@ -1028,6 +1045,12 @@ function renderStatusList(){
           <div style="margin-top:8px;"><button class="btn-secondary" onclick="editRejectedJob('${j.id}')">แก้ไขและส่งใหม่</button></div>
         </div>`;
     }
+    const steps = ['แจ้งงาน','หัวหน้าอนุมัติ','ฝ่ายซ่อมรับงาน','ดำเนินการ','เสร็จ'];
+    let cur = 0;
+    if(j.approval_status==='approved'){ cur = 1; if(j.assignee) cur = 2; if(j.status==='กำลังดำเนินการ') cur = 3; if(j.status==='เสร็จ') cur = 4; }
+    const tracker = (j.approval_status==='rejected' || j.status==='ยกเลิก') ? '' :
+      `<div style="display:flex; gap:4px; margin:8px 0 2px;">${steps.map((t,i)=>`<div style="flex:1; text-align:center; font-size:11px; padding:4px 2px; border-radius:6px; ${i<=cur ? 'background:var(--accent); color:#fff;' : 'background:#eee; color:#777;'}">${t}</div>`).join('')}</div>`;
+    const recorded = j.master_synced ? `<div class="job-meta" style="margin-top:4px;">บันทึกลงตารางแผนงานแล้ว · เลขที่ <b>${escapeHtml(j.master_job_no||'-')}</b></div>` : '';
     el.innerHTML = `
       <div class="job-top">
         <span class="job-id">${j.category}</span>
@@ -1035,6 +1058,7 @@ function renderStatusList(){
       </div>
       <p class="job-desc">${escapeHtml(j.description)}</p>
       <div class="job-meta">แจ้งเมื่อ ${j.date_reported}${j.assignee ? ' · ช่าง: '+j.assignee : ''}${j.approval_status==='approved' && j.approved_by ? ' · อนุมัติโดย '+escapeHtml(j.approved_by) : ''}</div>
+      ${tracker}${recorded}
       ${extra}
     `;
     list.appendChild(el);
@@ -1044,7 +1068,7 @@ function renderStatusList(){
 function renderCounts(){
   const pending = Object.values(jobs).filter(j=>j.status!=='เสร็จ' && j.status!=='ยกเลิก').length;
   document.getElementById('pendingCount').textContent = pending ? '('+pending+')' : '';
-  const unsynced = Object.values(jobs).filter(j=>!j.synced && j.approval_status==='approved').length;
+  const unsynced = Object.values(jobs).filter(j=>!j.master_synced && j.approval_status==='approved').length;
   document.getElementById('exportCount').textContent = unsynced;
   if(isDeptHead){
     const awaiting = Object.values(jobs).filter(j=>j.department===deptHeadDept && j.approval_status==='pending').length;
@@ -1095,11 +1119,11 @@ function renderList(){
         <span>${approvalBadge} <span class="badge ${j.status}">${j.status}</span></span>
       </div>
       <p class="job-desc">${escapeHtml(j.description)}</p>
-      <div class="job-meta">แจ้งเมื่อ ${j.date_reported}${j.assignee ? ' · ช่าง: '+j.assignee : ''}${j.urgency==='ฉุกเฉิน' ? ' · <b style="color:var(--urgent)">ฉุกเฉิน</b>' : ''}</div>
+      <div class="job-meta">แจ้งเมื่อ ${j.date_reported}${j.assignee ? ' · ช่าง: '+j.assignee : ''}${j.urgency==='ฉุกเฉิน' ? ' · <b style="color:var(--urgent)">ฉุกเฉิน</b>' : ''}${j.master_synced ? ' · <b style="color:var(--ok)">ส่งเข้าตารางแผนงานแล้ว ('+escapeHtml(j.master_job_no||'')+')</b>' : ''}</div>
       <div class="job-actions">
         <button class="print-btn" onclick="event.stopPropagation(); printRequestForm('${j.id}')">พิมพ์ใบแจ้งงาน</button>
         <button class="print-btn" onclick="event.stopPropagation(); printWorkOrderForm('${j.id}')">พิมพ์ใบสั่งงาน</button>
-        <button class="print-btn btn-danger" onclick="event.stopPropagation(); deleteJob('${j.id}')">ลบใบงาน</button>
+        ${j.approval_status==='approved' ? '' : `<button class="print-btn btn-danger" onclick="event.stopPropagation(); deleteJob('${j.id}')">ลบใบงาน</button>`}
       </div>
     `;
     list.appendChild(el);
@@ -1248,7 +1272,6 @@ async function saveClose(){
   j.time_score = stars.m_time || null;
   j.service = stars.m_service || null;
   j.close_note = document.getElementById('m_closeNote').value;
-  j.synced = false;
 
   try{
     const r = await storage.set('job:'+j.id, JSON.stringify(j), true);
@@ -1257,7 +1280,9 @@ async function saveClose(){
     closeModal();
     renderList();
     renderCounts();
-    syncJobToSheet(j, true); // maintenance staff closing the job — write into the official monthly master sheet too
+    // ไม่ส่งเข้าตารางแผนงานอัตโนมัติ: ฝ่ายซ่อมบำรุงเป็นผู้กดส่งเองที่แท็บ "ส่งออกข้อมูล"
+    // แต่ถ้าเคยส่งไปแล้ว ให้อัปเดตแถวเดิมในตารางตามข้อมูลล่าสุดด้วย
+    syncJobToSheet(j, !!j.master_synced);
   }catch(e){
     showMsg('บันทึกไม่สำเร็จ ลองอีกครั้ง', 'error');
   }
@@ -1286,45 +1311,96 @@ function syncJobToSheet(j, syncMaster){
 let lastExportedIds = [];
 
 function exportData(){
-  const unsynced = Object.values(jobs).filter(j=>!j.synced && j.approval_status==='approved');
-  if(unsynced.length===0){ showMsg('ไม่มีรายการที่อนุมัติแล้วรอซิงค์ (งานต้องผ่านการอนุมัติจากหัวหน้าแผนกก่อน)', 'error'); return; }
-  const blob = new Blob([JSON.stringify(unsynced, null, 2)], {type:'application/json'});
+  const all = Object.values(jobs);
+  if(all.length===0){ showMsg('ไม่มีข้อมูลให้สำรอง', 'error'); return; }
+  const blob = new Blob([JSON.stringify(all, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const stamp = new Date().toISOString().slice(0,10);
   a.href = url;
-  a.download = `workorders_export_${stamp}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  a.download = `workorders_backup_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
-  lastExportedIds = unsynced.map(j=>j.id);
-  showMsg(`ดาวน์โหลด ${unsynced.length} รายการแล้ว`, 'success');
+  showMsg(`ดาวน์โหลดสำรอง ${all.length} รายการแล้ว`, 'success');
 }
 
-async function confirmSynced(){
-  const targetIds = lastExportedIds.length ? lastExportedIds : Object.values(jobs).filter(j=>!j.synced && j.approval_status==='approved').map(j=>j.id);
-  const targets = targetIds.filter(id=>jobs[id]);
-  if(targets.length===0){ showMsg('ไม่มีรายการค้างซิงค์', 'error'); return; }
-  const ok = window.confirm(`ยืนยันลบ ${targets.length} รายการที่ซิงค์เข้า Excel แล้วออกจากระบบ?\nการลบนี้ไม่สามารถกู้คืนได้`);
-  if(!ok) return;
-  let deleted = 0;
-  for(const id of targets){
+function renderPushLists(){
+  const approved = Object.values(jobs).filter(j=>j.approval_status==='approved')
+    .sort((a,b)=>(b.created_at||0)-(a.created_at||0));
+  const pend = approved.filter(j=>!j.master_synced);
+  const done = approved.filter(j=>j.master_synced);
+  const pl = document.getElementById('pushPendingList');
+  const dl = document.getElementById('pushDoneList');
+  if(!pl || !dl) return;
+  pl.innerHTML = pend.length ? pend.map(j=>`
+    <label class="job" style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+      <input type="checkbox" class="push-chk" value="${j.id}" style="margin-top:4px;" checked>
+      <span style="flex:1;">
+        <b>${escapeHtml(j.department)} · ${escapeHtml(j.category||'')}</b> <span class="badge ${j.status}">${j.status}</span><br>
+        ${escapeHtml(j.description)}<br>
+        <span style="font-size:12px; color:var(--muted);">แจ้ง ${j.date_reported} · อนุมัติ ${j.approved_at||'-'}${j.assignee?' · ช่าง: '+escapeHtml(j.assignee):''}</span>
+      </span>
+    </label>`).join('') : '<div class="empty">ไม่มีใบงานรอส่ง</div>';
+  dl.innerHTML = done.length ? done.map(j=>`
+    <div class="job">
+      <b>${escapeHtml(j.master_job_no||'-')}</b> · ${escapeHtml(j.department)} · <span class="badge ${j.status}">${j.status}</span><br>
+      ${escapeHtml(j.description)}<br>
+      <span style="font-size:12px; color:var(--muted);">ส่งเมื่อ ${escapeHtml(j.master_synced_at||'-')} · ชีท ${escapeHtml(j.master_sheet||'-')}</span>
+      <div class="job-actions"><button class="print-btn" onclick="pushToMaster(['${j.id}'])">ส่งอัปเดตอีกครั้ง</button></div>
+    </div>`).join('') : '<div class="empty">ยังไม่มีใบงานที่ส่งแล้ว</div>';
+}
+
+// ส่งใบงานเข้าตารางแผนงานรายเดือนใน Google Sheet และจดว่าส่งแล้ว (ไม่ลบข้อมูลออกจากระบบ)
+async function postJobToSheet(j){
+  const url = getRemoteUrl() || DEFAULT_REMOTE_URL;
+  if(!url) throw new Error('ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์กลาง');
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'upsertJob', job: j, syncMaster: true })
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
+async function pushToMaster(ids){
+  let ok = 0, fail = [];
+  for(const id of ids){
+    const j = jobs[id];
+    if(!j || j.approval_status!=='approved') continue;
     try{
-      await storage.delete('job:'+id, true);
-      delete jobs[id];
-      deleted++;
-    }catch(e){}
+      const r = await postJobToSheet(j);
+      const m = r && r.master;
+      if(!m || m.error || m.skipped || !(m.job_no)) throw new Error((m && (m.error||m.reason)) || 'ไม่ได้รับผลตอบกลับจากเซิร์ฟเวอร์');
+      j.master_synced = true;
+      j.master_synced_at = new Date().toLocaleString('th-TH');
+      j.master_job_no = m.job_no;
+      j.master_sheet = m.sheet || '';
+      j.job_no = m.job_no;
+      const sv = await storage.set('job:'+id, JSON.stringify(j), true);
+      if(!sv) throw new Error('ส่งเข้าชีทแล้วแต่บันทึกสถานะไม่สำเร็จ');
+      ok++;
+    }catch(e){
+      fail.push((j.description||id).slice(0,30)+' ('+(e && e.message ? e.message : e)+')');
+    }
   }
-  lastExportedIds = [];
-  showMsg(`ลบข้อมูลที่ซิงค์แล้ว ${deleted} รายการออกจากระบบเรียบร้อย`, 'success');
-  renderList();
-  renderCounts();
+  renderPushLists(); renderCounts();
+  if(fail.length) showMsg(`ส่งสำเร็จ ${ok} รายการ, ไม่สำเร็จ ${fail.length}: ${fail.join('; ')}`, 'error');
+  else if(ok) showMsg(`ส่งเข้าตารางแผนงานเรียบร้อย ${ok} รายการ (ใบงานยังอยู่ในระบบ)`, 'success');
+}
+
+function pushSelectedToMaster(){
+  const ids = [...document.querySelectorAll('.push-chk:checked')].map(c=>c.value);
+  if(ids.length===0){ showMsg('ยังไม่ได้เลือกใบงาน', 'error'); return; }
+  pushToMaster(ids);
 }
 
 async function deleteJob(id){
   const j = jobs[id];
   if(!j) return;
+  if(j.approval_status==='approved'){
+    showMsg('ใบงานที่อนุมัติแล้วลบไม่ได้ เพื่อเก็บเป็นหลักฐานตามระบบ ISO (ยกเลิกงานให้เปลี่ยนสถานะเป็น "ยกเลิก")', 'error');
+    return;
+  }
   const ok = window.confirm(`ยืนยันลบใบงานนี้?\n"${j.description}"\nการลบนี้ไม่สามารถกู้คืนได้`);
   if(!ok) return;
   try{
