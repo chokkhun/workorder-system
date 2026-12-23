@@ -309,7 +309,7 @@ function hbar(id, labels, values, color, unit){
 
 function fillFilters(){
   const years = [...new Set(ALL.map(j=>yearBE(j.reported)).filter(Boolean))];
-  const cur = new Date().getFullYear()+543; if(!years.includes(cur)) years.push(cur);
+  const cur = new Date().getFullYear()+543; [cur, cur+1].forEach(y=>{ if(!years.includes(y)) years.push(y); });
   years.sort((a,b)=>b-a);
   const prevY = $('fYear').value;
   $('fYear').innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join('');
