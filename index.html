@@ -408,8 +408,41 @@
       <h2>ปิดงาน / บันทึกผล</h2>
       <button class="close-x" onclick="closeModal()">&times;</button>
     </div>
-    <div class="card">
+    <div class="card" oninput="updatePreview()" onchange="updatePreview()">
       <div class="field"><label id="modalDescLabel"></label></div>
+      <div id="m_jobNo" class="job-meta" style="margin:-6px 0 10px;"></div>
+
+      <label id="m_acceptBox" style="display:flex; align-items:center; gap:10px; padding:12px 14px; margin-bottom:14px; border:2px solid var(--accent); border-radius:12px; background:var(--accent-soft); cursor:pointer; font-weight:700;">
+        <input type="checkbox" id="m_accepted" style="width:22px; height:22px; flex:none;" onchange="onAcceptedChange()">
+        <span>✅ ฝ่ายซ่อมบำรุงรับงานแล้ว<br><small id="m_acceptedAt" style="font-weight:500; color:var(--muted);">ติ๊กเมื่อรับงานนี้เข้าแผน เพื่อให้แผนกผู้แจ้งเห็นสถานะ "ฝ่ายซ่อมรับงาน"</small></span>
+      </label>
+
+      <div style="font-weight:700; margin:4px 0 8px; color:var(--accent-strong);">ข้อมูลใบแจ้งงาน <small style="font-weight:500; color:var(--muted);">(ตรงกับคอลัมน์ในตารางแผนงาน)</small></div>
+      <div class="row2">
+        <div class="field"><label>วันที่แจ้ง</label><input type="date" id="m_dateReported"></div>
+        <div class="field"><label>แผนกที่แจ้ง</label><select id="m_department"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>ประเภทงาน</label>
+          <select id="m_category">
+            <option>งานสร้างต่อเติม</option><option>ซ่อมเครื่องจักรการผลิต</option><option>ซ่อมเครื่องใช้ไฟฟ้า</option><option>ซ่อมอาคารสถานที่</option>
+            <option>ซ่อมเครื่องมือการผลิต</option><option>ซ่อมยานพาหนะ</option><option>ซ่อมทั่วไป</option><option>ซ่อมอุปกรณ์สำนักงาน</option>
+          </select></div>
+        <div class="field"><label>ความเร่งด่วน</label>
+          <select id="m_urgency"><option>ฉุกเฉิน</option><option>ด่วน</option><option>ปกติ</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>วันที่ต้องการ</label><input type="date" id="m_dateNeeded"></div>
+        <div class="field"><label>ผู้แจ้ง</label><input type="text" id="m_requester"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>พื้นที่</label><input type="text" id="m_area"></div>
+        <div class="field"><label>เครื่องจักร / อุปกรณ์</label><input type="text" id="m_machine"></div>
+      </div>
+      <div class="field"><label>รายละเอียดงาน</label><textarea id="m_description"></textarea></div>
+      <div id="m_dateWarn" class="job-meta" style="display:none; margin:-6px 0 10px; color:var(--warn);"></div>
+
+      <div style="font-weight:700; margin:10px 0 8px; color:var(--accent-strong);">การดำเนินงานและผลการซ่อม</div>
       <div class="row2">
         <div class="field">
           <label>ช่างผู้รับงาน</label>
@@ -420,7 +453,7 @@
         </div>
         <div class="field">
           <label>สถานะ</label>
-          <select id="m_status">
+          <select id="m_status" onchange="onStatusChange()">
             <option>รอมอบหมาย</option>
             <option>กำลังดำเนินการ</option>
             <option>เสร็จ</option>
@@ -472,7 +505,8 @@
           <div class="star" data-v="1">1</div><div class="star" data-v="2">2</div><div class="star" data-v="3">3</div><div class="star" data-v="4">4</div><div class="star" data-v="5">5</div>
         </div>
       </div>
-      <div class="field"><label>หมายเหตุการปิดงาน</label><input type="text" id="m_closeNote"></div>
+      <div class="field"><label>หมายเหตุ <small style="color:var(--muted); font-weight:400;">(ลงช่องหมายเหตุในตารางแผนงาน)</small></label><input type="text" id="m_closeNote"></div>
+      <div id="m_preview" style="font-size:13px; padding:10px 12px; border-radius:10px; background:#f3f6fa; line-height:1.7;"></div>
     </div>
     <button class="btn-primary" onclick="saveClose()">บันทึก</button>
   </div>
@@ -1155,9 +1189,10 @@ function renderStatusList(){
     }
     const steps = ['แจ้งงาน','หัวหน้าอนุมัติ','ฝ่ายซ่อมรับงาน','ดำเนินการ','เสร็จ'];
     let cur = 0;
-    if(j.approval_status==='approved'){ cur = 1; if(j.assignee) cur = 2; if(j.status==='กำลังดำเนินการ') cur = 3; if(j.status==='เสร็จ') cur = 4; }
+    if(j.approval_status==='approved'){ cur = 1; if(isAccepted(j)) cur = 2; if(j.status==='กำลังดำเนินการ') cur = 3; if(j.status==='เสร็จ') cur = 4; }
     const tracker = (j.approval_status==='rejected' || j.status==='ยกเลิก') ? '' :
       `<div style="display:flex; gap:4px; margin:8px 0 2px;">${steps.map((t,i)=>`<div style="flex:1; text-align:center; font-size:11px; padding:4px 2px; border-radius:6px; ${i<=cur ? 'background:var(--accent); color:#fff;' : 'background:#eee; color:#777;'}">${t}</div>`).join('')}</div>`;
+    const acceptedInfo = (j.approval_status==='approved' && isAccepted(j)) ? `<div class="job-meta" style="margin-top:4px;">ฝ่ายซ่อมบำรุงรับงานแล้ว${j.accepted_at ? ' เมื่อ '+escapeHtml(j.accepted_at) : ''}</div>` : (j.approval_status==='approved' ? '<div class="job-meta" style="margin-top:4px;">รอฝ่ายซ่อมบำรุงรับงาน</div>' : '');
     const recorded = j.master_synced ? `<div class="job-meta" style="margin-top:4px;">บันทึกลงตารางแผนงานแล้ว · เลขที่ <b>${escapeHtml(j.master_job_no||'-')}</b></div>` : '';
     el.innerHTML = `
       <div class="job-top">
@@ -1166,7 +1201,7 @@ function renderStatusList(){
       </div>
       <p class="job-desc">${escapeHtml(j.description)}</p>
       <div class="job-meta">แจ้งเมื่อ ${j.date_reported}${j.assignee ? ' · ช่าง: '+j.assignee : ''}${j.approval_status==='approved' && j.approved_by ? ' · อนุมัติโดย '+escapeHtml(j.approved_by) : ''}</div>
-      ${tracker}${recorded}
+      ${tracker}${acceptedInfo}${recorded}
       ${extra}
     `;
     list.appendChild(el);
@@ -1227,8 +1262,9 @@ function renderList(){
         <span>${approvalBadge} <span class="badge ${j.status}">${j.status}</span></span>
       </div>
       <p class="job-desc">${escapeHtml(j.description)}</p>
-      <div class="job-meta">แจ้งเมื่อ ${j.date_reported}${j.assignee ? ' · ช่าง: '+j.assignee : ''}${j.urgency==='ฉุกเฉิน' ? ' · <b style="color:var(--urgent)">ฉุกเฉิน</b>' : ''}${j.master_synced ? ' · <b style="color:var(--ok)">ส่งเข้าตารางแผนงานแล้ว ('+escapeHtml(j.master_job_no||'')+')</b>' : ''}</div>
+      <div class="job-meta">แจ้งเมื่อ ${j.date_reported}${j.assignee ? ' · ช่าง: '+j.assignee : ''}${isApproved && isAccepted(j) ? ' · <b style="color:var(--accent-strong)">รับงานแล้ว</b>' : ''}${j.urgency==='ฉุกเฉิน' ? ' · <b style="color:var(--urgent)">ฉุกเฉิน</b>' : ''}${j.master_synced ? ' · <b style="color:var(--ok)">ส่งเข้าตารางแผนงานแล้ว ('+escapeHtml(j.master_job_no||'')+')</b>' : ''}</div>
       <div class="job-actions">
+        ${isApproved && !isAccepted(j) ? `<button class="print-btn btn-approve" onclick="event.stopPropagation(); acceptJob('${j.id}')">✅ รับงาน</button>` : ''}
         <button class="print-btn" onclick="event.stopPropagation(); printRequestForm('${j.id}')">พิมพ์ใบแจ้งงาน</button>
         <button class="print-btn" onclick="event.stopPropagation(); printWorkOrderForm('${j.id}')">พิมพ์ใบสั่งงาน</button>
         <button class="print-btn btn-danger" onclick="event.stopPropagation(); deleteJob('${j.id}')">ลบใบงาน</button>
@@ -1372,6 +1408,21 @@ function openModal(id){
   currentJobId = id;
   const j = jobs[id];
   document.getElementById('modalDescLabel').textContent = j.description;
+  document.getElementById('m_jobNo').textContent = j.master_job_no ? 'เลขที่ในตารางแผนงาน: ' + j.master_job_no + (j.master_sheet ? ' · ชีท ' + j.master_sheet : '') : 'ยังไม่ได้ส่งเข้าตารางแผนงาน (เลขที่ใบแจ้งจะออกให้อัตโนมัติเมื่อส่ง)';
+  const dsel = document.getElementById('m_department');
+  const dlist = DEPARTMENTS.includes(j.department) || !j.department ? DEPARTMENTS : DEPARTMENTS.concat([j.department]);
+  dsel.innerHTML = dlist.map(d=>`<option>${escapeHtml(d)}</option>`).join('');
+  dsel.value = j.department || '';
+  document.getElementById('m_dateReported').value = j.date_reported || '';
+  document.getElementById('m_category').value = j.category || 'ซ่อมทั่วไป';
+  document.getElementById('m_urgency').value = j.urgency || 'ปกติ';
+  document.getElementById('m_dateNeeded').value = j.date_needed || '';
+  document.getElementById('m_requester').value = j.requester || '';
+  document.getElementById('m_area').value = j.area || '';
+  document.getElementById('m_machine').value = j.machine || '';
+  document.getElementById('m_description').value = j.description || '';
+  document.getElementById('m_accepted').checked = isAccepted(j);
+  setAcceptedHint(j.accepted_at);
   document.getElementById('m_assignee').value = j.assignee || '';
   document.getElementById('m_status').value = j.status || 'รอมอบหมาย';
   document.getElementById('m_plan').value = j.plan_date || '';
@@ -1388,6 +1439,69 @@ function openModal(id){
   stars.m_service = j.service || 0;
   renderStars();
   document.getElementById('overlay').classList.add('show');
+  updatePreview();
+}
+
+/* ---- ฝ่ายซ่อมรับงาน ---- */
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isAccepted(j){ return !!j.accepted || j.status==='กำลังดำเนินการ' || j.status==='เสร็จ'; }
+function setAcceptedHint(at){
+  document.getElementById('m_acceptedAt').textContent = at ? 'รับงานเมื่อ ' + at : 'ติ๊กเมื่อรับงานนี้เข้าแผน เพื่อให้แผนกผู้แจ้งเห็นสถานะ "ฝ่ายซ่อมรับงาน"';
+}
+function onAcceptedChange(){
+  const j = jobs[currentJobId]; if(!j) return;
+  const on = document.getElementById('m_accepted').checked;
+  setAcceptedHint(on ? (j.accepted_at || todayISO()) : '');
+  updatePreview();
+}
+// เปลี่ยนสถานะ: เติมวันที่อัตโนมัติ (แก้ไขทีหลังได้) และติ๊ก "รับงานแล้ว" ให้
+function onStatusChange(){
+  const st = document.getElementById('m_status').value;
+  const t = todayISO();
+  if((st==='กำลังดำเนินการ' || st==='เสร็จ')){
+    document.getElementById('m_accepted').checked = true;
+    const j = jobs[currentJobId]; setAcceptedHint((j && j.accepted_at) || t);
+    if(!document.getElementById('m_start').value) document.getElementById('m_start').value = t;
+  }
+  if(st==='เสร็จ' && !document.getElementById('m_finish').value) document.getElementById('m_finish').value = t;
+  updatePreview();
+}
+// รายการช่องที่ตารางแผนงานต้องใช้ แต่ยังว่าง
+function missingForSheet(){
+  const v = id => document.getElementById(id).value;
+  const st = v('m_status'), miss = [];
+  if(!v('m_assignee')) miss.push('ช่างผู้รับงาน');
+  if(!v('m_plan')) miss.push('แผนงาน');
+  if(st==='กำลังดำเนินการ' || st==='เสร็จ'){ if(!v('m_start')) miss.push('วันเริ่มจริง'); }
+  if(st==='เสร็จ'){
+    if(!v('m_finish')) miss.push('วันที่เสร็จ');
+    if(!v('m_minutes')) miss.push('เวลาทำงาน (นาที)');
+    if(!stars.m_quality) miss.push('คุณภาพ');
+    if(!stars.m_time) miss.push('เวลา');
+    if(!stars.m_service) miss.push('บริการ');
+  }
+  return miss;
+}
+function updatePreview(){
+  const box = document.getElementById('m_preview'); if(!box) return;
+  const v = id => document.getElementById(id).value;
+  const sc = [stars.m_quality, stars.m_time, stars.m_service];
+  const avg = sc.every(x=>x>0) ? (sc[0]+sc[1]+sc[2])/3 : null;
+  const st = v('m_status'), plan = v('m_plan'), fin = v('m_finish');
+  let alertTxt = '–';
+  if(plan && st!=='ยกเลิก'){
+    const diff = (a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);
+    if(st==='เสร็จ'){ alertTxt = (fin && fin>plan) ? '✅ เสร็จล่าช้า '+diff(fin,plan)+' วัน' : 'ตรงตามแผน'; }
+    else { const t=todayISO(); alertTxt = t>plan ? '⚠️ ล่าช้า '+diff(t,plan)+' วัน' : 'ยังไม่เลยกำหนด'; }
+  }
+  const mins = v('m_minutes');
+  const miss = missingForSheet();
+  box.innerHTML = `<b>ค่าที่ตารางแผนงานคำนวณให้เอง:</b> คะแนนเฉลี่ย ${avg?avg.toFixed(1):'–'} · แจ้งเตือน ${alertTxt}${mins && st==='เสร็จ' ? ' · เวลาเฉลี่ย/งาน '+Number(mins).toLocaleString('th-TH')+' นาที' : ''}<br>`
+    + (miss.length ? `<span style="color:var(--warn);">⚠️ ช่องที่ตารางต้องใช้แต่ยังว่าง: ${miss.join(', ')}</span>` : `<span style="color:var(--ok);">✅ กรอกครบทุกช่องที่ตารางแผนงานต้องใช้</span>`);
+  const j = jobs[currentJobId], w = document.getElementById('m_dateWarn');
+  if(j && j.master_synced && v('m_dateReported') && j.date_reported && v('m_dateReported').slice(0,7)!==j.date_reported.slice(0,7)){
+    w.style.display='block'; w.textContent='⚠️ ใบนี้ส่งเข้าตารางแล้ว การเปลี่ยนเดือนของวันที่แจ้งจะไม่ย้ายแถวไปชีทเดือนใหม่';
+  } else w.style.display='none';
 }
 function closeModal(){ document.getElementById('overlay').classList.remove('show'); currentJobId=null; }
 
@@ -1412,8 +1526,27 @@ function renderStars(){
 async function saveClose(){
   if(!currentJobId) return;
   const j = jobs[currentJobId];
+  if(document.getElementById('m_status').value==='เสร็จ'){
+    const miss = missingForSheet();
+    if(miss.length && !window.confirm('ช่องเหล่านี้ยังว่าง ตารางแผนงานจะไม่ครบ:\n• '+miss.join('\n• ')+'\n\nต้องการบันทึกต่อหรือไม่?')) return;
+  }
+  const snap = JSON.parse(JSON.stringify(j));
+  j.date_reported = document.getElementById('m_dateReported').value || j.date_reported;
+  j.department = document.getElementById('m_department').value || j.department;
+  j.category = document.getElementById('m_category').value || j.category;
+  j.type = j.category==='งานสร้างต่อเติม' ? 'สร้างต่อเติม' : 'ซ่อม';
+  j.urgency = document.getElementById('m_urgency').value || j.urgency;
+  j.date_needed = document.getElementById('m_dateNeeded').value;
+  j.requester = document.getElementById('m_requester').value.trim();
+  j.area = document.getElementById('m_area').value.trim();
+  j.machine = document.getElementById('m_machine').value.trim();
+  j.description = document.getElementById('m_description').value.trim() || j.description;
+  const wasAccepted = !!j.accepted;
   j.assignee = document.getElementById('m_assignee').value;
   j.status = document.getElementById('m_status').value;
+  j.accepted = document.getElementById('m_accepted').checked || j.status==='กำลังดำเนินการ' || j.status==='เสร็จ';
+  if(j.accepted && !wasAccepted) j.accepted_at = todayISO();
+  if(!j.accepted){ j.accepted_at = ''; }
   j.plan_date = document.getElementById('m_plan').value;
   j.start_date = document.getElementById('m_start').value;
   j.finish_date = document.getElementById('m_finish').value;
@@ -1438,6 +1571,26 @@ async function saveClose(){
     // แต่ถ้าเคยส่งไปแล้ว ให้อัปเดตแถวเดิมในตารางตามข้อมูลล่าสุดด้วย
     syncJobToSheet(j, !!j.master_synced);
   }catch(e){
+    Object.keys(j).forEach(k=>delete j[k]); Object.assign(j, snap);
+    showMsg('บันทึกไม่สำเร็จ: ' + friendlyError(e), 'error');
+  }
+}
+
+// ฝ่ายซ่อมกดรับงานจากรายการ (ไม่ต้องเปิดหน้าต่างปิดงาน)
+async function acceptJob(id){
+  const j = jobs[id]; if(!j) return;
+  if(j.approval_status!=='approved'){ showMsg('ใบงานนี้ยังไม่ได้รับการอนุมัติจากหัวหน้าแผนก', 'error'); return; }
+  const snap = JSON.parse(JSON.stringify(j));
+  j.accepted = true; j.accepted_at = todayISO();
+  try{
+    const r = await storage.set('job:'+j.id, JSON.stringify(j), true);
+    if(!r) throw new Error('save failed');
+    showMsg('รับงานแล้ว — แผนกผู้แจ้งจะเห็นสถานะ "ฝ่ายซ่อมรับงาน"', 'success');
+    renderList(); renderCounts();
+    syncJobToSheet(j, !!j.master_synced);
+  }catch(e){
+    Object.keys(j).forEach(k=>delete j[k]); Object.assign(j, snap);
+    renderList();
     showMsg('บันทึกไม่สำเร็จ: ' + friendlyError(e), 'error');
   }
 }
