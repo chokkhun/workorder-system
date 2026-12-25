@@ -2093,7 +2093,7 @@ if(storageMode === 'remote'){
   }
   var btn = add('button', head, 'ny-btn'); btn.type='button';
   function apply(){
-    cancelAnimationFrame(raf); cv.style.display = santa.style.display = on ? '' : 'none';
+    cancelAnimationFrame(raf); cv.style.display = santa.style.display = lights.style.display = msg.style.display = on ? '' : 'none';
     btn.textContent = on ? '❄️ ปิดเอฟเฟกต์' : '❄️ เปิดเอฟเฟกต์';
     if (on) draw();
   }
