@@ -50,7 +50,8 @@
   header h1{font-size:clamp(22px,4vw,32px); font-weight:700; margin:10px 0 4px; letter-spacing:-.01em;
     background:linear-gradient(90deg,#fff,#bcd2ff 60%,#d9c8ff); -webkit-background-clip:text; background-clip:text; color:transparent;}
   header p{font-size:12.5px; color:var(--ink-soft); margin:0; font-family:"JetBrains Mono","IBM Plex Sans Thai",monospace;}
-  .hbtns{position:relative; z-index:1; display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .hbtns{position:relative; z-index:2; display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px;}
+  a.btn-secondary{text-decoration:none; display:inline-block;}
   .btn-secondary{padding:9px 15px; font-size:13px; font-weight:600; color:var(--ink); background:var(--glass-2);
     border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(8px); transition:.2s;}
   .btn-secondary:hover{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(53,224,255,.15); transform:translateY(-1px);}
@@ -183,6 +184,12 @@
       <span class="eyebrow"><span class="pulse"></span>CONTROL CENTER · LIVE</span>
       <h1>ศูนย์ควบคุมงานซ่อมบำรุง</h1>
       <p id="lastUpdated">กำลังโหลดข้อมูล...</p>
+      <div class="hbtns">
+        <button class="btn-secondary" onclick="loadDashboard()">🔄 รีเฟรช</button>
+        <button class="btn-secondary" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
+        <button class="btn-secondary" onclick="openSettings()">⚙️ ตั้งค่า</button>
+        <a class="btn-secondary" href="index.html">⬅️ กลับหน้าแจ้งงาน</a>
+      </div>
     </div>
 <svg class="bot" viewBox="0 0 640 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
@@ -202,11 +209,7 @@
 <g fill="none" stroke="#9b7bff" stroke-width=".8" opacity=".7"><circle cx="86" cy="29" r="2.2" class="via"/><circle cx="337" cy="179" r="2.2" class="via"/><circle cx="611" cy="188" r="2.2" class="via"/><circle cx="476" cy="86" r="2.2" class="via"/><circle cx="415" cy="185" r="2.2" class="via"/><circle cx="375" cy="19" r="2.2" class="via"/><circle cx="492" cy="104" r="2.2" class="via"/><circle cx="139" cy="140" r="2.2" class="via"/><circle cx="80" cy="69" r="2.2" class="via"/><circle cx="420" cy="141" r="2.2" class="via"/><circle cx="102" cy="56" r="2.2" class="via"/><circle cx="479" cy="116" r="2.2" class="via"/><circle cx="582" cy="85" r="2.2" class="via"/><circle cx="160" cy="124" r="2.2" class="via"/><circle cx="583" cy="85" r="2.2" class="via"/><circle cx="445" cy="105" r="2.2" class="via"/><circle cx="409" cy="73" r="2.2" class="via"/><circle cx="174" cy="35" r="2.2" class="via"/><circle cx="257" cy="182" r="2.2" class="via"/><circle cx="258" cy="17" r="2.2" class="via"/><circle cx="516" cy="164" r="2.2" class="via"/></g>
 <g fill="#bff8ff" stroke="none"><circle cx="204" cy="72.5" r="1.7" class="nd"/><circle cx="296" cy="72.5" r="1.7" class="nd"/><circle cx="204" cy="82.5" r="1.7" class="nd"/><circle cx="296" cy="82.5" r="1.7" class="nd"/><circle cx="204" cy="92.5" r="1.7" class="nd"/><circle cx="296" cy="92.5" r="1.7" class="nd"/><circle cx="204" cy="102.5" r="1.7" class="nd"/><circle cx="296" cy="102.5" r="1.7" class="nd"/><circle cx="204" cy="112.5" r="1.7" class="nd"/><circle cx="296" cy="112.5" r="1.7" class="nd"/><circle cx="204" cy="122.5" r="1.7" class="nd"/><circle cx="296" cy="122.5" r="1.7" class="nd"/><circle cx="204" cy="132.5" r="1.7" class="nd"/><circle cx="296" cy="132.5" r="1.7" class="nd"/><circle cx="204" cy="142.5" r="1.7" class="nd"/><circle cx="296" cy="142.5" r="1.7" class="nd"/><circle cx="220" cy="61.5" r="1.7" class="nd"/><circle cx="220" cy="153.5" r="1.7" class="nd"/><circle cx="230" cy="61.5" r="1.7" class="nd"/><circle cx="230" cy="153.5" r="1.7" class="nd"/><circle cx="240" cy="61.5" r="1.7" class="nd"/><circle cx="240" cy="153.5" r="1.7" class="nd"/><circle cx="250" cy="61.5" r="1.7" class="nd"/><circle cx="250" cy="153.5" r="1.7" class="nd"/><circle cx="260" cy="61.5" r="1.7" class="nd"/><circle cx="260" cy="153.5" r="1.7" class="nd"/><circle cx="270" cy="61.5" r="1.7" class="nd"/><circle cx="270" cy="153.5" r="1.7" class="nd"/><circle cx="280" cy="61.5" r="1.7" class="nd"/><circle cx="280" cy="153.5" r="1.7" class="nd"/></g>
 </g></svg>
-    <div class="hbtns">
-      <button class="btn-secondary" onclick="loadDashboard()">🔄 รีเฟรช</button>
-      <button class="btn-secondary" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
-      <button class="btn-secondary" onclick="openSettings()">⚙️ ตั้งค่า</button>
-    </div>
+
   </header>
 
   <div id="connStatus"></div>
